@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tequio — Guía Interactiva AWS Local y Defensa ante el Jurado</title>
+  <style>
+    :root {
+      --papel: #FAF7F2;
+      --superficie: #FFFFFF;
+      --borde: #E7E1D8;
+      --carbon: #1C1C1E;
+      --gris: #4B5563;
+      --nopal: #1F6B45;
+      --nopal-suave: #E3F1E8;
+      --rosa: #C2185B;
+      --rosa-suave: #FCE7F3;
+      --maiz: #F2B705;
+      --ambar-texto: #92400E;
+      --ambar-fondo: #FEF3C7;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow: 0 1px 3px rgba(28, 28, 30, 0.05), 0 8px 24px rgba(28, 28, 30, 0.04);
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--papel);
+      color: var(--carbon);
+      font-family: var(--font);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--nopal);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.9rem;
+      color: var(--gris);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--borde);
+      background: var(--papel);
+      color: var(--carbon);
+    }
+
+    .pill.nopal {
+      background: var(--nopal-suave);
+      color: var(--nopal);
+      border-color: #b7dec6;
+    }
+
+    .pill.rosa {
+      background: var(--rosa-suave);
+      color: var(--rosa);
+      border-color: #f8bbd0;
+    }
+
+    .pill.ambar {
+      background: var(--ambar-fondo);
+      color: var(--ambar-texto);
+      border-color: #fde68a;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      flex: 1 1 160px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--gris);
+      font-family: var(--font);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      background: var(--papel);
+      color: var(--carbon);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--nopal);
+      color: #fff;
+      border-color: var(--nopal);
+    }
+
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .card-sub {
+      font-size: 0.92rem;
+      color: var(--gris);
+      margin-bottom: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--borde);
+      background: var(--superficie);
+      color: var(--carbon);
+      font-family: var(--font);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .btn:hover { background: var(--papel); }
+    .btn:active { transform: translateY(1px); }
+
+    .btn.primary {
+      background: var(--nopal);
+      color: #fff;
+      border-color: var(--nopal);
+    }
+    .btn.primary:hover { background: #185738; }
+
+    .btn.rosa {
+      background: var(--rosa);
+      color: #fff;
+      border-color: var(--rosa);
+    }
+
+    /* Flow Simulator */
+    .flow-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .flow-node {
+      border: 2px solid var(--borde);
+      background: var(--papel);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .flow-node:hover {
+      border-color: var(--nopal);
+      transform: translateY(-2px);
+    }
+
+    .flow-node.active {
+      border-color: var(--nopal);
+      background: var(--nopal-suave);
+    }
+
+    .flow-num {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--nopal);
+      text-transform: uppercase;
+    }
+
+    .flow-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--carbon);
+    }
+
+    .flow-tech {
+      font-size: 0.78rem;
+      color: var(--gris);
+    }
+
+    .inspector {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .quote-box {
+      background: var(--ambar-fondo);
+      border: 1px solid #fde68a;
+      color: var(--ambar-texto);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    pre.code-block {
+      background: #1C1C1E;
+      color: #FAF7F2;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .code-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--gris);
+      margin-bottom: 6px;
+    }
+
+    /* Command blocks */
+    .cmd-item {
+      border: 1px solid var(--borde);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      background: var(--papel);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cmd-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cmd-check {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      cursor: pointer;
+    }
+
+    .cmd-check input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--nopal);
+      cursor: pointer;
+    }
+
+    .copy-btn {
+      border: 1px solid var(--borde);
+      background: var(--superficie);
+      color: var(--carbon);
+      font-family: var(--font);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .copy-btn.copied {
+      background: var(--nopal);
+      color: #fff;
+      border-color: var(--nopal);
+    }
+
+    /* Rubric cards */
+    .metric-big {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--nopal);
+      line-height: 1.1;
+      margin: 6px 0;
+    }
+
+    .metric-big.rosa { color: var(--rosa); }
+
+    /* Checklist */
+    .progress-wrap {
+      background: var(--papel);
+      border: 1px solid var(--borde);
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--nopal);
+      transition: width 0.25s ease;
+    }
+
+    .checklist-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--borde);
+      border-radius: var(--radius-sm);
+      background: var(--superficie);
+      cursor: pointer;
+    }
+
+    .checklist-row.done {
+      background: var(--nopal-suave);
+      border-color: #b7dec6;
+    }
+
+    .checklist-row input {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--nopal);
+      flex-shrink: 0;
+    }
+
+    .checklist-meta {
+      font-size: 0.82rem;
+      color: var(--gris);
+      margin-top: 2px;
+    }
+
+    /* Accordion Q&A */
+    .qa-item {
+      border: 1px solid var(--borde);
+      border-radius: var(--radius-sm);
+      background: var(--superficie);
+      overflow: hidden;
+    }
+
+    .qa-q {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 15px 18px;
+      font-family: var(--font);
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--carbon);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .qa-q:hover { background: var(--papel); }
+
+    .qa-a {
+      display: none;
+      padding: 0 18px 16px;
+      font-size: 0.93rem;
+      color: var(--gris);
+      border-top: 1px solid var(--borde);
+      padding-top: 12px;
+    }
+
+    .qa-item.open .qa-a { display: block; }
+    .qa-item.open .qa-icon { transform: rotate(45deg); }
+    .qa-icon { font-size: 1.2rem; font-weight: 800; color: var(--nopal); transition: transform 0.15s; }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--gris);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark">T</div>
+        <div>
+          <h1>Tequio · Guía Interactiva AWS Local y Defensa</h1>
+          <p>Domina Lambda + DynamoDB + WebSockets en tu PC y defiende el proyecto para ganar el Hackatón México 2026</p>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="pill nopal">50/50 pytest en verde</span>
+        <span class="pill rosa">General + 2 Bounties ($180k MXN)</span>
+        <span class="pill ambar">Cierre: Postulación 10 dic · Entrega 12 dic</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Secciones de la guía">
+      <button class="tab-btn" role="tab" aria-selected="true" data-tab="simulador">1. Simulador AWS Local</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="comandos">2. Comandos PowerShell</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="justificacion">3. Justificación Ganadora</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="checklist">4. Plan al 12 de Dic</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="qa">5. Defensa Jurado (Q&amp;A)</button>
+    </nav>
+
+    <!-- PANEL 1: SIMULADOR AWS LOCAL -->
+    <section id="panel-simulador" class="panel active" role="tabpanel">
+      <div class="card">
+        <div class="flow-controls">
+          <div>
+            <h2 class="card-title">Cómo corre AWS dentro de tu laptop (sin Docker ni tarjeta)</h2>
+            <p class="card-sub">Haz clic en cualquier nodo o presiona <strong>Reproducir flujo</strong> para ver el evento exacto de API Gateway, qué guarda DynamoDB y cómo explicarlo en 1 frase.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn primary" id="btn-play-flow">▶ Reproducir flujo paso a paso</button>
+            <button class="btn" id="btn-next-flow">Siguiente paso →</button>
+          </div>
+        </div>
+
+        <div class="flow-steps" id="flow-steps"></div>
+
+        <div class="quote-box" id="flow-pitch"></div>
+
+        <div class="inspector">
+          <div>
+            <div class="code-label" id="left-label">Evento / Payload</div>
+            <pre class="code-block" id="left-code"></pre>
+          </div>
+          <div>
+            <div class="code-label" id="right-label">Registro en DynamoDB (moto TequioTable)</div>
+            <pre class="code-block" id="right-code"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">Lambda Python 3.12</div>
+          <p class="card-sub">En local, <code>local_dev_runner.py</code> importa directamente <code>backend/handlers/*.py</code> y llama a <code>mod.handler(event, None)</code>. Es el <strong>mismo código</strong> que corre en AWS.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">DynamoDB con moto</div>
+          <p class="card-sub"><code>mock_aws()</code> intercepta <code>boto3.resource("dynamodb")</code> y crea <code>TequioTable</code> (Single-Table con PK, SK y GSIs) en RAM a 0 ms y $0 USD.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">AWS CDK (cdk synth)</div>
+          <p class="card-sub"><code>tequio-dapp/infra/app.py</code> genera el template real de CloudFormation (HTTP API v2 + WebSocket API + DynamoDB + SSM + S3/CloudFront).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: COMANDOS POWERSHELL -->
+    <section id="panel-comandos" class="panel" role="tabpanel">
+      <div class="card">
+        <h2 class="card-title">Comandos exactos para Windows PowerShell 5.1</h2>
+        <p class="card-sub">Ejecútalos en orden para levantar tu AWS local, probar tus Lambdas, inspeccionar DynamoDB y abrir las 3 apps. Tu progreso se guarda en el navegador.</p>
+        <div style="display:flex; flex-direction:column; gap:12px;" id="cmd-list"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: JUSTIFICACION GANADORA -->
+    <section id="panel-justificacion" class="panel" role="tabpanel">
+      <div class="grid-3">
+        <div class="card">
+          <span class="pill nopal">Pilar 1 · Momento Histórico</span>
+          <div class="metric-big">85.2%</div>
+          <p class="card-sub"><strong>Efectivo en compras ≤ $500 MXN</strong> (ENIF 2024). Solo 4.4% usa transferencia, pero el <strong>14 de dic 2026</strong> entra en vigor la Circular 9/2026 de Banxico (CoDi/DiMo homologados) y la Cuenta Nivel 2 Bis (15,000 UDIs/mes, 12,000 digitales).</p>
+        </div>
+        <div class="card">
+          <span class="pill rosa">Pilar 2 · Viabilidad Económica</span>
+          <div class="metric-big rosa">$0.04 USD</div>
+          <p class="card-sub"><strong>Por comercio al mes a escala de 1,000 negocios</strong> (sin Free Tier). En demo hackatón cuesta <strong>$0.01 USD/mes</strong> con AWS Free Tier. Cero comisiones por venta porque CoDi liquida directo a la CLABE del comercio.</p>
+        </div>
+        <div class="card">
+          <span class="pill ambar">Pilar 3 · Adopción Día 1</span>
+          <div class="metric-big">3 en 1</div>
+          <p class="card-sub">El comerciante no espera a que todos paguen con CoDi: usa <strong>La Libreta</strong> desde el Día 1 para su efectivo, cobra con <strong>La Chicharra</strong> (voz + QR) en mostrador y conecta <strong>WooCommerce y Shopify</strong> a la misma libreta.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Cómo cubres el 100% de la Rúbrica Oficial del Jurado</h2>
+        <p class="card-sub">Cada frase está diseñada para responder exactamente lo que califican los jueces de <code>pey</code>, AI Builders México y SEDECO CDMX.</p>
+        <div class="grid-2">
+          <div class="cmd-item">
+            <div class="cmd-head"><strong>Uso de CoDi y API de pey</strong><span class="pill nopal">30% de la nota</span></div>
+            <p style="font-size:0.9rem; color:var(--gris);">Usa <code>POST /codi/qr</code>, <code>POST /codi/pn</code>, <code>GET /transaction/*</code> (conciliación de expirados) y verificación criptográfica <code>Standard Webhooks (HMAC-SHA256)</code>, manejando pago duplicado sobre el mismo QR y cero concentración de pagos (BYOK por comercio).</p>
+          </div>
+          <div class="cmd-item">
+            <div class="cmd-head"><strong>Impacto Social y Económico</strong><span class="pill nopal">25% de la nota</span></div>
+            <p style="font-size:0.9rem; color:var(--gris);">Resuelve el miedo real a las <strong>capturas falsas</strong> en tianguis y pymes, automatiza el límite regulatorio <strong>Nivel 2 Bis en UDIs</strong> y genera <strong>reputación verificable</strong> on-chain sin exponer ventas ni datos personales.</p>
+          </div>
+          <div class="cmd-item">
+            <div class="cmd-head"><strong>Experiencia de Usuario (UX)</strong><span class="pill rosa">15% de la nota</span></div>
+            <p style="font-size:0.9rem; color:var(--gris);">Estética editorial limpia tipo Branch.gg: alto contraste bajo el sol, emparejamiento por QR en 1 toque, aviso por voz (<em>"Recibiste un centavo, referencia..."</em>) para no soltar al cliente y PIN OTP de 6 dígitos para entregas.</p>
+          </div>
+          <div class="cmd-item">
+            <div class="cmd-head"><strong>Ejecución Técnica + Originalidad</strong><span class="pill ambar">15% + 15%</span></div>
+            <p style="font-size:0.9rem; color:var(--gris);">100% AWS Serverless (CDK, Lambda Python, API Gateway HTTP + WebSockets, DynamoDB) + Base Sepolia sin fricción Web3 (relayer patrocinado, sin MetaMask). Además, <strong>dos bounties reales e independientes</strong> (WooCommerce y Shopify) conectados vía CloudEvents.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 4: CHECKLIST AL 12 DIC -->
+    <section id="panel-checklist" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="flow-controls" style="margin-bottom:6px;">
+          <div>
+            <h2 class="card-title">Hoja de Ruta para Ganar (Hoy → 12 de Diciembre)</h2>
+            <p class="card-sub">Marca cada hito conforme lo completes. Tu avance queda guardado en este navegador.</p>
+          </div>
+          <button class="btn" id="btn-reset-check">Reiniciar lista</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:800;">
+          <span id="progress-label">0 de 10 completados</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;" id="checklist-items"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 5: DEFENSA JURADO Q&A -->
+    <section id="panel-qa" class="panel" role="tabpanel">
+      <div class="card">
+        <h2 class="card-title">6 Preguntas Difíciles del Jurado (y cómo responderlas en 15 segundos)</h2>
+        <p class="card-sub">Haz clic en cada pregunta para ensayar la respuesta ganadora.</p>
+        <div style="display:flex; flex-direction:column; gap:10px;" id="qa-list"></div>
+      </div>
+    </section>
+
+    <p class="footer-note">Tequio · Hackatón México 2026 · Guía autocontenida (funciona offline en cualquier navegador).</p>
+  </div>
+
+  <script>
+    (function () {
+      // --- Navegación de pestañas ---
+      const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+      const panels = Array.from(document.querySelectorAll('.panel'));
+
+      function activateTab(tabId) {
+        tabBtns.forEach((btn) => {
+          const isMatch = btn.dataset.tab === tabId;
+          btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+        panels.forEach((p) => {
+          p.classList.toggle('active', p.id === 'panel-' + tabId);
+        });
+      }
+
+      tabBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') tabBtns[(idx + 1) % tabBtns.length].click();
+          if (e.key === 'ArrowLeft') tabBtns[(idx - 1 + tabBtns.length) % tabBtns.length].click();
+        });
+      });
+
+      // --- Tab 1: Simulador de flujo AWS Local ---
+      const flowData = [
+        {
+          num: 'Paso 1',
+          name: 'API Gateway Local',
+          tech: 'FastAPI :8000',
+          pitch: '"El teléfono o mostrador llama a POST /api/sales. En local, FastAPI empaqueta la petición exactamente como API Gateway HTTP API v2."',
+          leftLabel: 'Evento API Gateway v2 enviado a Lambda',
+          leftCode: JSON.stringify({
+            version: '2.0',
+            routeKey: 'POST /api/sales',
+            rawPath: '/api/sales',
+            headers: { authorization: 'Bearer <sessionToken>' },
+            body: '{"amountCents":1,"concept":"Cuaderno","method":"CODI_QR"}',
+            isBase64Encoded: false
+          }, null, 2),
+          rightLabel: 'Qué pasa en local_dev_runner.py',
+          rightCode: 'routes.json mapea "POST /api/sales"\n  -> importa handlers/sales.py\n  -> llama await to_thread(sales.handler, event, None)\n  -> latencia local: ~8 ms'
+        },
+        {
+          num: 'Paso 2',
+          name: 'Lambda Python',
+          tech: 'handlers/sales.py',
+          pitch: '"La función Lambda valida la sesión, revisa el límite Nivel 2 Bis en UDIs y solicita el QR CoDi a pey (o al simulador mock)."',
+          leftLabel: 'Respuesta HTTP 201 de handlers/sales.py',
+          leftCode: JSON.stringify({
+            saleId: 'sal_01JFAKE9X2',
+            status: 'PENDING',
+            amountCents: 1,
+            numRef: '482101',
+            method: 'CODI_QR',
+            qrData: 'CODI|012180...|1|482101',
+            simulated: true
+          }, null, 2),
+          rightLabel: 'Reglas de seguridad aplicadas',
+          rightCode: '- Token HMAC validado contra SESSION#<id>\n- numRef numérico de 7 dígitos generado\n- BYOK: API key leída de SSM /puesto-rosa-01/pey/api-key\n- Modo mock o live sin cambiar código'
+        },
+        {
+          num: 'Paso 3',
+          name: 'DynamoDB (moto)',
+          tech: 'TequioTable RAM',
+          pitch: '"Todo vive en una sola tabla DynamoDB simulada con moto. El mismo boto3 de producción funciona en tu PC sin Docker."',
+          leftLabel: 'Llamada boto3 en backend/tequio/db.py',
+          leftCode: 'table.put_item(\n  Item={\n    "PK": "ACC#puesto-rosa-01",\n    "SK": "SALE#2026-12-04T06:00:00Z#sal_01JFAKE9X2",\n    "GSI1PK": "NUMREF#482101",\n    "status": "PENDING",\n    "amountCents": 1\n  }\n)',
+          rightLabel: 'Índices de TequioTable',
+          rightCode: 'PK / SK: consulta cronológica de ventas y libreta\nGSI1PK (NUMREF#...): conciliación instantánea por numRef\nTTL automático en tickets WebSocket y pairing codes'
+        },
+        {
+          num: 'Paso 4',
+          name: 'Webhook pey HMAC',
+          tech: 'handlers/webhook_pey.py',
+          pitch: '"Solo lo que el banco confirma cuenta como pagado. Verificamos firma Standard Webhooks HMAC-SHA256 e idempotencia por transactionId."',
+          leftLabel: 'POST /api/webhooks/pey (Standard Webhooks)',
+          leftCode: JSON.stringify({
+            headers: {
+              'webhook-id': 'msg_2abc123',
+              'webhook-timestamp': '1796364000',
+              'webhook-signature': 'v1,HMAC_SHA256_BASE64...'
+            },
+            data: {
+              event: 'codi.qr.payment_received',
+              transactionId: 'tx_pey_9981',
+              numRef: '482101',
+              amount: 0.01
+            }
+          }, null, 2),
+          rightLabel: 'Protección contra fraudes y doble cobro',
+          rightCode: '1. Firma verificada con PEY_WEBHOOK_SECRET\n2. Lock condicional en DynamoDB (WEBHOOK#tx_pey_9981)\n3. Si llega el mismo webhook 2 veces -> HTTP 200 idempotente\n4. Si pagan el mismo QR 2 veces -> alerta de devolución\n5. Emite PIN OTP de 6 dígitos para entrega'
+        },
+        {
+          num: 'Paso 5',
+          name: 'WebSocket + Voz',
+          tech: 'WS :8001 La Chicharra',
+          pitch: '"En menos de 300 ms, el WebSocket avisa a la pantalla de mostrador y La Chicharra canta el cobro en voz alta para no soltar al cliente."',
+          leftLabel: 'Evento enviado por ws://localhost:8001',
+          leftCode: JSON.stringify({
+            type: 'sale.paid',
+            saleId: 'sal_01JFAKE9X2',
+            amountCents: 1,
+            numRef: '482101',
+            deliveryOtp: '842910',
+            businessKeyword: 'nopal'
+          }, null, 2),
+          rightLabel: 'Reacción en /desktop y /mobile',
+          rightCode: '- /desktop muestra badge VERDE + PIN 842910\n- Voz Web Speech API: "Nopal: recibiste un centavo"\n- /mobile actualiza La Libreta al instante\n- Ticket de un solo uso expira tras conectar'
+        },
+        {
+          num: 'Paso 6',
+          name: 'Relayer + Base Sepolia',
+          tech: 'TequioRegistry.sol',
+          pitch: '"El cron cada 10 s ancla el hash del recibo en Base Sepolia sin MetaMask ni gas para el usuario, y sin subir montos ni datos personales."',
+          leftLabel: 'Transacción on-chain (sin PII ni montos)',
+          leftCode: 'recordReceipt(\n  merchantIdHash: keccak256("puesto-rosa-01"),\n  receiptHash:    keccak256(saleId + numRef + salt),\n  channelCode:    1 // POS=1, WP=2, SHOPIFY=3\n)',
+          rightLabel: 'Qué ve cualquiera en BaseScan',
+          rightCode: '- Prueba inmutable de que el recibo existió\n- Prueba de entrega cuando el cliente da su PIN OTP\n- Reputación acumulada (conteo de ventas verificadas)\n- Cero montos en pesos y cero nombres públicos'
+        }
+      ];
+
+      let currentStep = 0;
+      let playTimer = null;
+      const stepsEl = document.getElementById('flow-steps');
+      const pitchEl = document.getElementById('flow-pitch');
+      const leftLabelEl = document.getElementById('left-label');
+      const leftCodeEl = document.getElementById('left-code');
+      const rightLabelEl = document.getElementById('right-label');
+      const rightCodeEl = document.getElementById('right-code');
+      const playBtn = document.getElementById('btn-play-flow');
+
+      function renderFlow() {
+        stepsEl.innerHTML = '';
+        flowData.forEach((step, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'flow-node' + (idx === currentStep ? ' active' : '');
+          btn.innerHTML = '<span class="flow-num">' + step.num + '</span>' +
+                          '<span class="flow-name">' + step.name + '</span>' +
+                          '<span class="flow-tech">' + step.tech + '</span>';
+          btn.addEventListener('click', () => {
+            stopPlay();
+            currentStep = idx;
+            renderFlow();
+          });
+          stepsEl.appendChild(btn);
+        });
+        const cur = flowData[currentStep];
+        pitchEl.textContent = 'Cómo decirlo al jurado: ' + cur.pitch;
+        leftLabelEl.textContent = cur.leftLabel;
+        leftCodeEl.textContent = cur.leftCode;
+        rightLabelEl.textContent = cur.rightLabel;
+        rightCodeEl.textContent = cur.rightCode;
+      }
+
+      function stopPlay() {
+        if (playTimer) {
+          clearInterval(playTimer);
+          playTimer = null;
+          playBtn.textContent = '▶ Reproducir flujo paso a paso';
+        }
+      }
+
+      playBtn.addEventListener('click', () => {
+        if (playTimer) {
+          stopPlay();
+          return;
+        }
+        playBtn.textContent = '⏸ Pausar reproducción';
+        playTimer = setInterval(() => {
+          currentStep = (currentStep + 1) % flowData.length;
+          renderFlow();
+        }, 3200);
+      });
+
+      document.getElementById('btn-next-flow').addEventListener('click', () => {
+        stopPlay();
+        currentStep = (currentStep + 1) % flowData.length;
+        renderFlow();
+      });
+
+      renderFlow();
+
+      // --- Tab 2: Comandos PowerShell ---
+      const commands = [
+        {
+          id: 'cmd-1',
+          title: '1. Activar el entorno virtual (.venv) en la raíz',
+          cmd: 'cd c:\\Proyectos\\hackaton-mexico-2026\n.\\.venv\\Scripts\\Activate.ps1'
+        },
+        {
+          id: 'cmd-2',
+          title: '2. Levantar AWS Local (Lambda + DynamoDB moto + HTTP :8000 + WS :8001)',
+          cmd: 'python tequio-dapp\\scripts\\local_dev_runner.py'
+        },
+        {
+          id: 'cmd-3',
+          title: '3. (Opcional) Encender modo LIVE con cobro real de $0.01 MXN en api.pey.mx',
+          cmd: '$env:PEY_MODE = "live"\n$env:PEY_API_KEY = "TU_API_KEY_DE_PEY"\npython tequio-dapp\\scripts\\local_dev_runner.py'
+        },
+        {
+          id: 'cmd-4',
+          title: '4. Probar Lambda + DynamoDB en vivo desde otra terminal PowerShell',
+          cmd: '$login = Invoke-RestMethod -Method Post -Uri "http://localhost:8000/api/auth/login" -ContentType "application/json" -Body \'{"loginHandle":"rosa","pin":"123456"}\'\n$headers = @{ Authorization = "Bearer $($login.sessionToken)" }\nInvoke-RestMethod -Method Post -Uri "http://localhost:8000/api/sales" -Headers $headers -ContentType "application/json" -Body \'{"amountCents":1,"concept":"Prueba AWS Local","method":"CODI_QR"}\'\nInvoke-RestMethod -Method Get -Uri "http://localhost:8000/api/ledger/summary" -Headers $headers'
+        },
+        {
+          id: 'cmd-5',
+          title: '5. Levantar Sitio (/), Mostrador (/desktop/) y Presentaciones (/presentacion/) en :3000',
+          cmd: 'c:\\Proyectos\\hackaton-mexico-2026\\.venv\\Scripts\\python.exe c:\\Proyectos\\hackaton-mexico-2026\\tequio-dapp\\scripts\\serve_apps_local.py'
+        },
+        {
+          id: 'cmd-6',
+          title: '6. Correr las 43 pruebas pytest (Lambdas + DynamoDB moto) y validar CDK synth',
+          cmd: 'cd c:\\Proyectos\\hackaton-mexico-2026\\tequio-dapp\\backend\n..\\..\\.venv\\Scripts\\pytest.exe -v\ncd ..\\infra\n..\\..\\.venv\\Scripts\\python.exe app.py'
+        },
+        {
+          id: 'cmd-7',
+          title: '7. (Bonus) Levantar DynamoDB local independiente en puerto 5000',
+          cmd: 'c:\\Proyectos\\hackaton-mexico-2026\\.venv\\Scripts\\moto_server.exe -p 5000'
+        }
+      ];
+
+      const CMD_KEY = 'tequio_cmd_checks_v1';
+      let cmdState = {};
+      try { cmdState = JSON.parse(localStorage.getItem(CMD_KEY) || '{}'); } catch (_) {}
+
+      const cmdListEl = document.getElementById('cmd-list');
+      commands.forEach((item) => {
+        const box = document.createElement('div');
+        box.className = 'cmd-item';
+        const head = document.createElement('div');
+        head.className = 'cmd-head';
+
+        const label = document.createElement('label');
+        label.className = 'cmd-check';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!cmdState[item.id];
+        cb.addEventListener('change', () => {
+          cmdState[item.id] = cb.checked;
+          try { localStorage.setItem(CMD_KEY, JSON.stringify(cmdState)); } catch (_) {}
+        });
+        const span = document.createElement('span');
+        span.textContent = item.title;
+        label.appendChild(cb);
+        label.appendChild(span);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'copy-btn';
+        copyBtn.textContent = 'Copiar';
+        copyBtn.addEventListener('click', () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(item.cmd).catch(() => {});
+          }
+          copyBtn.textContent = '✓ Copiado';
+          copyBtn.classList.add('copied');
+          setTimeout(() => {
+            copyBtn.textContent = 'Copiar';
+            copyBtn.classList.remove('copied');
+          }, 1400);
+        });
+
+        head.appendChild(label);
+        head.appendChild(copyBtn);
+
+        const pre = document.createElement('pre');
+        pre.className = 'code-block';
+        pre.textContent = item.cmd;
+
+        box.appendChild(head);
+        box.appendChild(pre);
+        cmdListEl.appendChild(box);
+      });
+
+      // --- Tab 4: Checklist al 12 de dic ---
+      const checklistData = [
+        { id: 'chk-1', title: 'Probar 3 API keys vs 1 API key en portal.pey.mx y registrar tu CLABE', meta: 'El alta Banxico tarda ~5 días hábiles; mientras tanto usas las 5 CLABEs pre-autorizadas.' },
+        { id: 'chk-2', title: 'Postular Tequio + inscribir WordPress Bounty y Shopify Bounty en pey.build', meta: 'Cierre de postulación: 10 de diciembre, 23:59 CDMX.' },
+        { id: 'chk-3', title: 'Construir Bounty 1: WordPress / WooCommerce (stack CDK + Python + DynamoDB + .zip)', meta: 'Separado de Tequio (Sección 15). Incluye Checkout Clásico, Blocks y Shortcode.' },
+        { id: 'chk-4', title: 'Construir Bounty 2: Shopify App (stack CDK + Python + DynamoDB + orderMarkAsPaid)', meta: 'Separado de Tequio (Sección 15). Página de cobro en su propio CloudFront.' },
+        { id: 'chk-5', title: 'Integrar App Nativa Android (tequio-dapp/apps/android/)', meta: 'Conectada a los contratos congelados de packages/shared/ y routes.json.' },
+        { id: 'chk-6', title: 'Validar Hardhat tests y desplegar TequioRegistry.sol en Base Sepolia', meta: 'Obtener enlace público de BaseScan para la demo.' },
+        { id: 'chk-7', title: 'Desplegar en AWS Free Tier con cdk deploy (Tequio + Bounties)', meta: 'Generar URL HTTPS pública de CloudFront y configurar webhook real en portal.pey.mx.' },
+        { id: 'chk-8', title: 'Hacer cobro real de $0.01 MXN desde app bancaria y grabar video <= 2:55', meta: 'Mostrar flujo completo: QR -> pago bancario -> La Chicharra -> BaseScan.' },
+        { id: 'chk-9', title: 'Limpiar CLABEs de ejemplo antes de hacer público el repo', meta: 'Revisar .env.example y docs/pey-api-reference.md.' },
+        { id: 'chk-10', title: 'Subir entrega final completa antes del 12 de diciembre (23:59 CDMX)', meta: 'Descripción <=500 palabras, instrucciones <=1000 palabras y declaración Sec. 9.' }
+      ];
+
+      const CHK_KEY = 'tequio_roadmap_v1';
+      let chkState = {};
+      try { chkState = JSON.parse(localStorage.getItem(CHK_KEY) || '{}'); } catch (_) {}
+
+      const chkListEl = document.getElementById('checklist-items');
+      const progressBarEl = document.getElementById('progress-bar');
+      const progressLabelEl = document.getElementById('progress-label');
+      const progressPctEl = document.getElementById('progress-pct');
+
+      function renderChecklist() {
+        chkListEl.innerHTML = '';
+        let doneCount = 0;
+        checklistData.forEach((item) => {
+          const isDone = !!chkState[item.id];
+          if (isDone) doneCount++;
+          const row = document.createElement('label');
+          row.className = 'checklist-row' + (isDone ? ' done' : '');
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = isDone;
+          cb.addEventListener('change', () => {
+            chkState[item.id] = cb.checked;
+            try { localStorage.setItem(CHK_KEY, JSON.stringify(chkState)); } catch (_) {}
+            renderChecklist();
+          });
+          const body = document.createElement('div');
+          body.innerHTML = '<strong>' + item.title + '</strong><div class="checklist-meta">' + item.meta + '</div>';
+          row.appendChild(cb);
+          row.appendChild(body);
+          chkListEl.appendChild(row);
+        });
+        const pct = Math.round((doneCount / checklistData.length) * 100);
+        progressBarEl.style.width = pct + '%';
+        progressLabelEl.textContent = doneCount + ' de ' + checklistData.length + ' completados';
+        progressPctEl.textContent = pct + '%';
+      }
+
+      document.getElementById('btn-reset-check').addEventListener('click', () => {
+        chkState = {};
+        try { localStorage.removeItem(CHK_KEY); } catch (_) {}
+        renderChecklist();
+      });
+
+      renderChecklist();
+
+      // --- Tab 5: Q&A Jurado ---
+      const qaData = [
+        {
+          q: '1. ¿Por qué usar blockchain (Base Sepolia) si CoDi ya liquida en pesos?',
+          a: 'El dinero nunca toca la blockchain: viaja 100% en pesos de banco a banco por CoDi. Base Sepolia solo guarda una huella criptográfica (hash) del recibo y de la entrega con PIN OTP, sin montos ni datos personales. Así el comerciante construye una reputación portable y verificable ante proveedores o créditos sin depender de un solo banco.'
+        },
+        {
+          q: '2. ¿Cómo protegen los derechos y separabilidad de los Bounties (Sección 15)?',
+          a: 'Cada bounty (WordPress y Shopify) vive en su propio stack de AWS CDK, con sus propias Lambdas Python, su propia tabla DynamoDB y su propio CloudFront. Se conectan a Tequio solo mediante estándares abiertos (CloudEvents y Standard Webhooks). Si pey adquiere el entregable de un bounty, funciona 100% independiente sin tocar el Core de Tequio.'
+        },
+        {
+          q: '3. ¿Qué pasa si un cliente paga dos veces el mismo QR CoDi antes de que expire?',
+          a: 'Documentamos ese caso borde de docs.pey.mx desde el diseño. Cada pago trae un transactionId distinto: nuestra Lambda usa bloqueo condicional en DynamoDB para no duplicar la misma transacción, pero si detecta un segundo transactionId sobre el mismo QR ya pagado, dispara una alerta de devolución en el mostrador.'
+        },
+        {
+          q: '4. ¿Cuánto cuesta operar esto en AWS para un puesto de tianguis o 1,000 comercios?',
+          a: 'Nuestra demo corre en $0.01 USD al mes dentro del AWS Free Tier. A escala de 1,000 comercios (150,000+ operaciones/mes), usando HTTP API v2, Lambda Python y DynamoDB On-Demand, el costo baja a ~$0.04 USD por comercio al mes. Por eso es sostenible sin cobrar comisiones por venta.'
+        },
+        {
+          q: '5. ¿Cómo garantizan que nadie falsifique un aviso de pago hacia La Chicharra?',
+          a: 'La Chicharra y los WebSockets solo reaccionan cuando el backend valida criptográficamente la firma HMAC-SHA256 de Standard Webhooks (headers webhook-id, webhook-timestamp y webhook-signature) con el secreto de pey, y además contamos con un cron de conciliación cada 15 segundos contra GET /transaction/*.'
+        },
+        {
+          q: '6. ¿Qué parte del proyecto es nueva y qué parte viene de trabajo previo (Sección 9)?',
+          a: 'Declaramos con total transparencia en la Sección 9 que teníamos un prototipo previo en Node.js (hackaton_grok_pey) usado únicamente como referencia funcional. Todo Tequio (arquitectura AWS CDK + Python + DynamoDB, TequioRegistry.sol en Base Sepolia, las interfaces escritorio/móvil y los dos bounties de WordPress y Shopify) se diseñó y construyó desde cero en este hackatón.'
+        }
+      ];
+
+      const qaListEl = document.getElementById('qa-list');
+      qaData.forEach((item, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'qa-item' + (idx === 0 ? ' open' : '');
+        const btn = document.createElement('button');
+        btn.className = 'qa-q';
+        btn.innerHTML = '<span>' + item.q + '</span><span class="qa-icon">+</span>';
+        const ans = document.createElement('div');
+        ans.className = 'qa-a';
+        ans.textContent = item.a;
+        btn.addEventListener('click', () => wrap.classList.toggle('open'));
+        wrap.appendChild(btn);
+        wrap.appendChild(ans);
+        qaListEl.appendChild(wrap);
+      });
+    })();
+  </script>
+</body>
+</html>

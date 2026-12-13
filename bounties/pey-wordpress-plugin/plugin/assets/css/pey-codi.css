@@ -1,0 +1,17 @@
+.pey-codi-card {
+  background: #FAF7F2;
+  border: 1px solid #E7E1D8;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 16px 0;
+  color: #1C1C1E;
+}
+.pey-codi-qr {
+  margin-top: 10px;
+  padding: 14px;
+  background: #FFFFFF;
+  border: 1px dashed #1F6B45;
+  border-radius: 10px;
+  font-family: monospace;
+  word-break: break-all;
+}

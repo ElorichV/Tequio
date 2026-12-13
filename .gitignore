@@ -1,0 +1,53 @@
+﻿# Secrets & local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*accessKeys*.csv
+*credentials*.csv
+
+# Node / JS / TS
+node_modules/
+dist/
+!tequio-dapp/apps/site/dist/
+!tequio-dapp/apps/desktop/dist/
+build/
+.vite/
+.next/
+coverage/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# AWS CDK / SAM
+cdk.out/
+.aws-sam/
+
+# Solidity / Hardhat / Foundry
+cache/
+artifacts/
+out/
+broadcast/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Tequio
+.devin-notes/
+HANDOFF.md
+**/.build/
+**/deployments/hardhat.json
+**/typechain-types/
+*.zip
+!bounties/pey-wordpress-plugin/dist/codi-woocommerce-gateway.zip
+entrega-publica/
+

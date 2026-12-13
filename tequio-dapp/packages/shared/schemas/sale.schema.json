@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tequio.local/schemas/sale.schema.json",
+  "title": "Sale",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "saleId",
+    "merchantId",
+    "channel",
+    "status",
+    "method",
+    "amountCents",
+    "amountMxn",
+    "concept",
+    "numRef",
+    "codiQrId",
+    "qrString",
+    "qrImage",
+    "expiresAt",
+    "requireOtp",
+    "mode",
+    "simulated",
+    "createdAt",
+    "peyTransactionId",
+    "trackingKey",
+    "paidAt",
+    "deliveryOtp",
+    "deliveredAt",
+    "overpaymentCount",
+    "onchain"
+  ],
+  "properties": {
+    "saleId": {
+      "type": "string"
+    },
+    "merchantId": {
+      "type": "string"
+    },
+    "channel": {
+      "enum": [
+        "POS",
+        "WORDPRESS",
+        "SHOPIFY"
+      ]
+    },
+    "status": {
+      "enum": [
+        "PENDING",
+        "PAID",
+        "PAID_LATE",
+        "AMOUNT_MISMATCH",
+        "EXPIRED",
+        "DELIVERED",
+        "FAILED"
+      ]
+    },
+    "method": {
+      "enum": [
+        "CODI_QR",
+        "CODI_PN"
+      ]
+    },
+    "amountCents": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "amountMxn": {
+      "type": "number"
+    },
+    "concept": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "numRef": {
+      "type": "string",
+      "pattern": "^([1-9][0-9]{0,6}|[0-9]{1,7})?$"
+    },
+    "codiQrId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "qrString": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "qrImage": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "expiresAt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "requireOtp": {
+      "type": "boolean"
+    },
+    "mode": {
+      "enum": [
+        "mock",
+        "live"
+      ]
+    },
+    "simulated": {
+      "type": "boolean"
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "peyTransactionId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "trackingKey": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "paidAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "deliveryOtp": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{6}$"
+    },
+    "deliveredAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "overpaymentCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "onchain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "chainId",
+        "saleHash",
+        "receiptTxHash",
+        "deliveryTxHash",
+        "explorerUrl",
+        "deliveryExplorerUrl"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "NONE",
+            "PENDING_RELAY",
+            "ANCHORED",
+            "FAILED",
+            "SKIPPED_SIMULATED"
+          ]
+        },
+        "chainId": {
+          "const": 84532
+        },
+        "saleHash": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "receiptTxHash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deliveryTxHash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "explorerUrl": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deliveryExplorerUrl": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tequio — Presentación Interactiva · Hackatón México 2026</title>
+  <style>
+    /* Tokens ligeros de Tequio (estilo editorial limpio inspirado en Branch.gg) */
+    :root {
+      --papel: #FAF7F2;
+      --superficie: #FFFFFF;
+      --borde: #E7E1D8;
+      --carbon: #1C1C1E;
+      --gris: #4B5563;
+      --nopal: #1F6B45;
+      --nopal-suave: #E3F1E8;
+      --rosa: #C2185B;
+      --rosa-suave: #FCE7F3;
+      --maiz: #F2B705;
+      --ambar-texto: #92400E;
+      --ambar-fondo: #FEF3C7;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow: 0 1px 3px rgba(28, 28, 30, 0.05), 0 8px 24px rgba(28, 28, 30, 0.04);
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--papel);
+      color: var(--carbon);
+      font-family: var(--font);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100dvh;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px 16px;
+      gap: 12px;
+    }
+
+    /* Barra superior */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--nopal);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--borde);
+      background: var(--superficie);
+      color: var(--gris);
+    }
+
+    .pill-demo {
+      background: var(--ambar-fondo);
+      color: var(--ambar-texto);
+      border-color: #FDE68A;
+    }
+
+    .pill-nopal {
+      background: var(--nopal-suave);
+      color: var(--nopal);
+      border-color: #BBDFC9;
+    }
+
+    /* Escenario principal */
+    .stage {
+      position: relative;
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: clamp(20px, 3.2vw, 42px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .slide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--nopal);
+      margin-bottom: 10px;
+    }
+
+    .slide-kicker span.rubric {
+      color: var(--gris);
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .slide-title {
+      font-size: clamp(1.55rem, 3.1vw, 2.55rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 14px;
+      max-width: 24ch;
+    }
+
+    .slide-sub {
+      font-size: clamp(0.95rem, 1.35vw, 1.12rem);
+      color: var(--gris);
+      max-width: 64ch;
+      margin-bottom: 22px;
+    }
+
+    /* Grids editoriales limpios */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .stage { justify-content: flex-start; }
+    }
+
+    .card {
+      background: var(--papel);
+      border: 1px solid var(--borde);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .card-white {
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .card-accent {
+      background: var(--nopal-suave);
+      border: 1px solid #BBDFC9;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .big-num {
+      font-size: clamp(1.9rem, 3.5vw, 2.9rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--carbon);
+      line-height: 1.05;
+      margin-bottom: 6px;
+    }
+
+    .big-num.nopal { color: var(--nopal); }
+    .big-num.rosa { color: var(--rosa); }
+
+    .card-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card-desc {
+      font-size: 0.86rem;
+      color: var(--gris);
+    }
+
+    .list-clean {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .list-clean li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--nopal);
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+
+    .dot.rosa { background: var(--rosa); }
+    .dot.maiz { background: var(--maiz); }
+
+    .flow-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .flow-chip {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--papel);
+      border: 1px solid var(--borde);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .flow-arrow {
+      color: var(--gris);
+      font-weight: 800;
+    }
+
+    .quote-box {
+      border-left: 4px solid var(--nopal);
+      background: var(--nopal-suave);
+      padding: 12px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: #14472E;
+      margin-top: 14px;
+    }
+
+    .slide-enter {
+      animation: fadeSlide 240ms ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Zona inferior: subtítulos ("letritas abajo") + controles */
+    .footer-dock {
+      display: grid;
+      gap: 10px;
+    }
+
+    .caption-bar {
+      background: var(--carbon);
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 13px 20px;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .caption-text {
+      font-size: clamp(0.95rem, 1.35vw, 1.1rem);
+      font-weight: 500;
+      letter-spacing: -0.005em;
+      max-width: 78ch;
+      transition: opacity 160ms ease;
+    }
+
+    .caption-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      background: var(--maiz);
+      width: 0%;
+      transition: width 120ms linear;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: var(--font);
+      font-size: 0.82rem;
+      font-weight: 700;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--borde);
+      background: var(--superficie);
+      color: var(--carbon);
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    button:hover { background: #F3EFE8; }
+    button:focus-visible { outline: 3px solid var(--rosa); outline-offset: 2px; }
+
+    button.primary {
+      background: var(--nopal);
+      border-color: var(--nopal);
+      color: #fff;
+    }
+
+    button.primary:hover { background: #185738; }
+
+    button.active {
+      background: var(--nopal-suave);
+      border-color: var(--nopal);
+      color: var(--nopal);
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .dot-btn {
+      width: 26px;
+      height: 26px;
+      min-height: 26px;
+      padding: 0;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .dot-btn.current {
+      background: var(--carbon);
+      border-color: var(--carbon);
+      color: #fff;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">T</div>
+        <span>Tequio</span>
+        <span class="pill">Hackatón México 2026</span>
+      </div>
+      <div class="topbar-meta">
+        <span class="pill pill-nopal" id="slideCounter">Lámina 01 / 12</span>
+        <span class="pill pill-demo">Modo demo: $0.01 MXN reales</span>
+      </div>
+    </header>
+
+    <main class="stage" id="stage" aria-live="polite"></main>
+
+    <footer class="footer-dock">
+      <div class="caption-bar" aria-live="assertive">
+        <div class="caption-text" id="captionText"></div>
+        <div class="caption-progress" id="captionProgress"></div>
+      </div>
+
+      <div class="controls">
+        <div class="btn-group">
+          <button id="btnPlay" class="primary" title="Espacio">⏸ Pausar</button>
+          <button id="btnPrev" title="Flecha izquierda">← Anterior</button>
+          <button id="btnNext" title="Flecha derecha">Siguiente →</button>
+          <button id="btnSpeed" title="Velocidad de lectura">1x</button>
+          <button id="btnVoice" title="Narrar subtítulos en voz alta">🔇 Voz</button>
+          <button id="btnFs" title="Tecla F">⛶ Pantalla</button>
+        </div>
+
+        <div class="dots" id="dots" aria-label="Navegación de láminas"></div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const SLIDES = [
+      {
+        kicker: "01 · Portada",
+        rubric: "Originalidad 15% · UX 15%",
+        title: "Una sola libreta para todo lo que vendes. Cero capturas falsas.",
+        sub: "Tequio reúne tu mostrador físico, tu tienda en WooCommerce y tu tienda en Shopify en una sola cuenta sobre CoDi a través del API de pey.",
+        body: `
+          <div class="grid-3">
+            <div class="card-accent">
+              <div class="card-label">0% comisión por cobro</div>
+              <div class="card-desc">Liquidación directa banco a banco en pesos mexicanos vía CoDi / SPEI.</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Cero custodia de fondos</div>
+              <div class="card-desc">Cada comercio trae su propia API key de pey y cobra a su propia CLABE.</div>
+            </div>
+            <div class="card">
+              <div class="card-label">3 apps en 1 (separables)</div>
+              <div class="card-desc">La Base (Escritorio + Teléfono) + Plugin WooCommerce + App Shopify.</div>
+            </div>
+          </div>
+          <div class="quote-box">Regla de oro: solo cuenta como pagado lo que el banco confirma con un webhook firmado de pey.</div>
+        `,
+        captions: [
+          "Esto es Tequio: una sola libreta para todo lo que vende un comercio mexicano.",
+          "Une en una sola cuenta tu mostrador, tu tienda de WooCommerce y tu tienda de Shopify.",
+          "Con una regla simple: solo cuenta como pagado lo que el banco confirma de verdad."
+        ],
+        durationSec: 15
+      },
+      {
+        kicker: "02 · El problema real",
+        rubric: "Impacto 25%",
+        title: "México todavía paga en efectivo. Y lo digital llega como capturas que nadie puede revisar.",
+        sub: "Doña Rosa tiene una papelería: vende copias en mostrador, listas escolares en WooCommerce y los domingos en el tianguis.",
+        body: `
+          <div class="grid-3">
+            <div class="card">
+              <div class="big-num">85.2%</div>
+              <div class="card-label">Usa efectivo como medio frecuente (≤ $500)</div>
+              <div class="card-desc">ENIF 2024 (INEGI / CNBV). 63.0% tiene cuenta de ahorro formal.</div>
+            </div>
+            <div class="card">
+              <div class="big-num rosa">4.4%</div>
+              <div class="card-label">Usa transferencia o app móvil</div>
+              <div class="card-desc">Fuente: ENIF 2024, INEGI.</div>
+            </div>
+            <div class="card">
+              <div class="big-num nopal">3 frentes</div>
+              <div class="card-label">Desorden y fraude en la fila</div>
+              <div class="card-desc">Capturas falsas en mostrador, órdenes manuales atoradas en línea y efectivo sin registro.</div>
+            </div>
+          </div>
+        `,
+        captions: [
+          "En México, 85 de cada 100 personas pagan en efectivo sus compras de quinientos pesos o menos.",
+          "Solo 4 de cada 100 usan transferencia o app móvil, y muchas veces muestran una captura que nadie puede verificar con fila.",
+          "Además, quien vende en mostrador y en línea termina con tres cuentas distintas y sin saber cuánto vendió en el día."
+        ],
+        durationSec: 22
+      },
+      {
+        kicker: "03 · Por qué ahora",
+        rubric: "Impacto 25% · Originalidad 15%",
+        title: "La infraestructura bancaria ya está lista. Falta la herramienta para el comercio.",
+        sub: "Dos cambios regulatorios de Banco de México en 2026 abren la ventana perfecta para adoptar CoDi en comercios populares y pymes.",
+        body: `
+          <div class="grid-2">
+            <div class="card-accent">
+              <div class="big-num nopal">15,000 UDIs</div>
+              <div class="card-label">Cuenta Nivel 2 Bis (Banxico, jun 2026)</div>
+              <div class="card-desc">Permite a pequeños comercios recibir hasta 15,000 UDIs al mes (12,000 digitales), calculadas con la UDI oficial Banxico/DOF de dic 2026.</div>
+            </div>
+            <div class="card">
+              <div class="big-num">14 dic 2026</div>
+              <div class="card-label">Circular 9/2026 — Homologación CoDi / DiMo</div>
+              <div class="card-desc">Los bancos homologan cómo se escanea y paga con QR en todas las apps bancarias de México.</div>
+            </div>
+          </div>
+        `,
+        captions: [
+          "Esto cambia ahora: Banxico creó la Cuenta Nivel 2 Bis para pequeños comercios, con tope de 15 mil UDIs al mes.",
+          "Al menos 12 mil de esas UDIs deben venir de pagos digitales.",
+          "Y con la Circular 9 de 2026, los bancos homologan cómo se cobra con QR. La infraestructura existe; Tequio es la herramienta diaria."
+        ],
+        durationSec: 20
+      },
+      {
+        kicker: "04 · La solución 3 en 1",
+        rubric: "CoDi / pey 30% · Impacto 25%",
+        title: "Una cuenta. Cuatro superficies. La misma regla de confianza.",
+        sub: "Todo converge en una libreta omnicanal en tiempo real, pero cada módulo de e-commerce funciona también de forma independiente.",
+        body: `
+          <div class="grid-4">
+            <div class="card-white">
+              <div class="card-label">1. Mostrador</div>
+              <div class="card-desc">Pantalla 16:9 con QR gigante y aviso por voz ("La Chicharra").</div>
+            </div>
+            <div class="card-white">
+              <div class="card-label">2. App Nativa Android</div>
+              <div class="card-desc">Kotlin + Compose: cobra en 2 toques, voz es-MX, libreta y PIN de entrega.</div>
+            </div>
+            <div class="card-white">
+              <div class="card-label">3. WooCommerce</div>
+              <div class="card-desc">Plugin real (checkout clásico y bloques) que marca órdenes pagadas solas.</div>
+            </div>
+            <div class="card-white">
+              <div class="card-label">4. Shopify</div>
+              <div class="card-desc">App real con QR en Thank You Page y actualización automática a Paid.</div>
+            </div>
+          </div>
+          <div class="flow-row">
+            <span class="flow-chip">Base de datos de cuentas (DynamoDB)</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-chip">Libreta unificada (Efectivo + CoDi)</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-chip">Progreso Nivel 2 Bis en UDIs</span>
+          </div>
+        `,
+        captions: [
+          "Tequio junta todo en una sola cuenta: el mostrador de escritorio, la app del teléfono, un plugin real de WooCommerce y una app real de Shopify.",
+          "Cada pago con CoDi llega directo al banco del comercio sin comisión y cae a la misma libreta junto con el efectivo.",
+          "Y si un comercio solo quiere WooCommerce o Shopify, cada módulo funciona también por separado."
+        ],
+        durationSec: 22
+      },
+      {
+        kicker: "05 · En mostrador",
+        rubric: "UX 15% · CoDi / pey 30%",
+        title: "Escritorio + Teléfono sincronizados en menos de un segundo.",
+        sub: "Diseñado para celulares sencillos, internet 3G/4G y pantallas legibles bajo el sol.",
+        body: `
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-label">App de Escritorio (/desktop · La Chicharra)</div>
+              <ul class="list-clean">
+                <li><span class="dot"></span>QR CoDi grande con referencia numRef y cuenta regresiva.</li>
+                <li><span class="dot"></span>Aviso por voz con palabra clave del negocio al recibir webhook firmado.</li>
+                <li><span class="dot"></span>Muestra PIN OTP de 6 dígitos para entregar sin dudas.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="card-label">App Nativa Android (Kotlin + Compose)</div>
+              <ul class="list-clean">
+                <li><span class="dot rosa"></span>Emparejamiento por QR nativo en 1 toque y sesión en EncryptedSharedPreferences.</li>
+                <li><span class="dot rosa"></span>Cobro QR/Push, voz es-MX (TTS), registro rápido de efectivo y validador OTP.</li>
+                <li><span class="dot rosa"></span>Funciona desde el día 1 incluso con 3G/4G lento o modo contingencia SIMULADO.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="flow-row" style="margin-top:12px;">
+            <span class="flow-chip">1. Android cobra $0.01</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-chip">2. WS &lt;300ms muestra QR en /desktop</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-chip">3. pey confirma webhook HMAC</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-chip">4. La Chicharra + PIN OTP</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-chip">5. Hash en Base Sepolia</span>
+          </div>
+          <div class="quote-box">Voz en mostrador y Android: "Recibiste un centavo, referencia 482101, Papelería Rosa."</div>
+        `,
+        captions: [
+          "En el mostrador, el cajero escribe el monto en el teléfono y el QR aparece en la computadora en menos de un segundo.",
+          "Cuando el banco confirma, la pantalla lo anuncia en voz alta con la palabra clave del puesto. Nadie revisa capturas.",
+          "Al entregar el producto, el cliente da su PIN de seis dígitos y queda confirmada la entrega."
+        ],
+        durationSec: 21
+      },
+      {
+        kicker: "06 · En e-commerce (Bounties)",
+        rubric: "CoDi / pey 30% · Ejecución 15%",
+        title: "Plugins y apps reales para WordPress y Shopify, 100% separables.",
+        sub: "Cada entregable vive en su propio stack de AWS CDK + Python + DynamoDB, cumpliendo la Sección 15 de reglas.",
+        body: `
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-label">Cobro Directo para WooCommerce (Bounty WP)</div>
+              <ul class="list-clean">
+                <li><span class="dot"></span>Plugin PHP .zip compatible con Checkout Clásico, Checkout Blocks y HPOS.</li>
+                <li><span class="dot"></span>Shortcode [pey_codi_pay] para sitios WordPress sin WooCommerce.</li>
+                <li><span class="dot"></span>Webhook firmado de pey → orden pasa sola a Procesando / Completada.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="card-label">Cobro Directo para Shopify (Bounty Shopify)</div>
+              <ul class="list-clean">
+                <li><span class="dot rosa"></span>App OAuth + Admin embebido + webhooks obligatorios de privacidad.</li>
+                <li><span class="dot rosa"></span>Extensión de Thank You Page sin network_access: QR como imagen + enlace CloudFront.</li>
+                <li><span class="dot rosa"></span>Webhook firmado de pey → GraphQL orderMarkAsPaid automático.</li>
+              </ul>
+            </div>
+          </div>
+        `,
+        captions: [
+          "En WordPress y WooCommerce, el cliente elige pagar con CoDi en el checkout clásico o de bloques y la orden se marca pagada sola.",
+          "En Shopify, la extensión de la página de gracias muestra el QR sin requerir permisos restringidos y el backend marca la orden como Paid.",
+          "Ambos son módulos autónomos con su propio AWS CDK, y si el comercio quiere, avisan a la libreta de Tequio por CloudEvents."
+        ],
+        durationSec: 23
+      },
+      {
+        kicker: "07 · Por qué DApp sin cripto",
+        rubric: "Originalidad 15% · Impacto 25%",
+        title: "Tu historial es verificable. Tus ventas son privadas.",
+        sub: "Usamos Base Sepolia únicamente para anclar huellas criptográficas de recibos y entregas. El dinero nunca toca la blockchain.",
+        body: `
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-label">Se queda privado (DynamoDB / SSM)</div>
+              <ul class="list-clean">
+                <li><span class="dot rosa"></span>Cuánto dinero vendiste en pesos.</li>
+                <li><span class="dot rosa"></span>Quién te pagó, teléfonos y CLABEs.</li>
+                <li><span class="dot rosa"></span>Tus llaves secretas de pey.</li>
+              </ul>
+            </div>
+            <div class="card-accent">
+              <div class="card-label">Queda verificable (Base Sepolia)</div>
+              <ul class="list-clean">
+                <li><span class="dot"></span>Huella del recibo confirmado (saleHash + peyTxHash).</li>
+                <li><span class="dot"></span>Compromiso de monto con sal (nadie ve los pesos).</li>
+                <li><span class="dot"></span>Prueba de entrega OTP y contador portable de reputación.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="flow-row">
+            <span class="flow-chip">Cero cripto como pago</span>
+            <span class="flow-chip">Cero MetaMask ni gas</span>
+            <span class="flow-chip">Protección anti-extorsión</span>
+          </div>
+        `,
+        captions: [
+          "¿Por qué una DApp? Para que el historial verificado del comercio sea portable y auditable sin depender de nuestra base de datos.",
+          "En Base Sepolia solo guardamos huellas de recibos, pruebas de entrega y un contador de operaciones verificadas.",
+          "Nunca montos ni datos personales, protegiendo al negocio contra extorsiones. El dinero siempre viaja en pesos por CoDi."
+        ],
+        durationSec: 22
+      },
+      {
+        kicker: "08 · Arquitectura técnica",
+        rubric: "Ejecución técnica 15%",
+        title: "100% AWS CDK + Python Lambda + API Gateway + DynamoDB.",
+        sub: "Tres stacks independientes desplegables con un comando y un runner local sin Docker para desarrollar con velocidad.",
+        body: `
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-label">TequioStack (La Base)</div>
+              <div class="card-desc">CloudFront + S3 (/, /desktop) + App Android, HTTP API v2, WebSocket API, 11 Lambdas Python 3.12, DynamoDB Dual (Negocio/Cliente) y SSM SecureString.</div>
+            </div>
+            <div class="card">
+              <div class="card-label">PeyWordPressBountyStack</div>
+              <div class="card-desc">Stack CDK autónomo: HTTP API v2, Lambdas Python, DynamoDB propia y plugin PHP .zip instalable.</div>
+            </div>
+            <div class="card">
+              <div class="card-label">PeyShopifyBountyStack</div>
+              <div class="card-desc">Stack CDK autónomo: HTTP API v2, Lambdas Python, DynamoDB propia y CloudFront para /pagar/shopify/.</div>
+            </div>
+          </div>
+          <div class="flow-row">
+            <span class="flow-chip">Runner local sin Docker (moto + HTTP :8000 + WS :8001)</span>
+            <span class="flow-arrow">·</span>
+            <span class="flow-chip">PEY_MODE=mock | live</span>
+            <span class="flow-arrow">·</span>
+            <span class="flow-chip">TequioRegistry.sol (Base Sepolia)</span>
+          </div>
+        `,
+        captions: [
+          "Toda la infraestructura se despliega con AWS CDK usando API Gateway HTTP y WebSockets, funciones Lambda en Python y DynamoDB.",
+          "Cada bounty vive en su propio stack aislado, sin importar código de Tequio, garantizando separabilidad total.",
+          "Y además incluimos un entorno local sin Docker con moto que ejecuta las mismas Lambdas reales."
+        ],
+        durationSec: 21
+      },
+      {
+        kicker: "09 · Seguridad y casos borde",
+        rubric: "Ejecución técnica 15% · CoDi / pey 30%",
+        title: "Cuidamos los casos difíciles que rompen pagos en el mundo real.",
+        sub: "Basado en la documentación oficial de pey y hallazgos reales de producción.",
+        body: `
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-label">Firmas raw body e idempotencia (50/50 pytest)</div>
+              <div class="card-desc">Validación Standard Webhooks (HMAC-SHA256) sobre bytes crudos antes de parsear JSON. Deduplicación condicional en DynamoDB por webhook-id y transactionId.</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Pago múltiple sobre el mismo QR</div>
+              <div class="card-desc">Si un QR se paga dos veces antes de expirar, el segundo pago genera alerta OVERPAYMENT para devolución sin duplicar inventario.</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Conciliación y pagos tardíos</div>
+              <div class="card-desc">numRef siempre de 6 dígitos (nunca 0), polling automático para vencimientos sin webhook y registro seguro de pagos tardíos.</div>
+            </div>
+            <div class="card">
+              <div class="card-label">BYOK + Minimización LFPDPPP</div>
+              <div class="card-desc">Cada comercio guarda su propia API key y CLABE cifrada en SSM ($0/mes). Nunca se persisten CLABEs ni correos de pagadores en DynamoDB.</div>
+            </div>
+          </div>
+        `,
+        captions: [
+          "Verificamos la firma Standard Webhooks de cada aviso de pey y bloqueamos duplicados en DynamoDB.",
+          "Si un cliente paga el mismo QR dos veces antes de expirar, levantamos una alerta de sobrepago sin descontar inventario doble.",
+          "Y cada negocio trae su propia llave cifrada en SSM: nunca concentramos pagos de terceros."
+        ],
+        durationSec: 22
+      },
+      {
+        kicker: "10 · Costos reales en AWS",
+        rubric: "Impacto 25% (Viabilidad)",
+        title: "Centavos de dólar por comercio al mes.",
+        sub: "Calculado con nuestro script automático estimate_aws_cost.py (us-east-1, Lambda ARM64, HTTP API v2, DynamoDB On-Demand y SSM estándar).",
+        body: `
+          <div class="grid-3">
+            <div class="card-accent">
+              <div class="big-num nopal">$0.05</div>
+              <div class="card-label">USD / mes · Demo (3 comercios)</div>
+              <div class="card-desc">Menos de $1 MXN al mes con AWS Free Tier.</div>
+            </div>
+            <div class="card">
+              <div class="big-num">$2.27</div>
+              <div class="card-label">USD / mes · 100 comercios</div>
+              <div class="card-desc">~$0.023 USD por comercio al mes.</div>
+            </div>
+            <div class="card">
+              <div class="big-num">$60.18</div>
+              <div class="card-label">USD / mes · 1,000 comercios</div>
+              <div class="card-desc">~$0.06 USD por comercio al mes.</div>
+            </div>
+          </div>
+          <div class="quote-box">Esta economía serverless permite ofrecer Tequio sin cobrar comisiones por transacción.</div>
+        `,
+        captions: [
+          "Correr todo esto en Amazon es baratísimo: nuestra demo con 3 comercios cuesta cinco centavos de dólar al mes.",
+          "Para cien comercios son apenas dos dólares con veintisiete centavos al mes, unos dos centavos por negocio.",
+          "Por eso Tequio puede operar sin cobrar comisión por venta."
+        ],
+        durationSec: 18
+      },
+      {
+        kicker: "11 · Demo en vivo",
+        rubric: "CoDi / pey 30% · UX 15%",
+        title: "Evidencia comprobable con $0.01 MXN reales.",
+        sub: "Flujo completo de punta a punta entre Escritorio, Teléfono, banco real, BaseScan y tiendas online.",
+        body: `
+          <div class="grid-2">
+            <div class="card-white">
+              <div class="card-label">Secuencia de la demo (2:55 min)</div>
+              <ul class="list-clean">
+                <li><span class="dot"></span>1. Teléfono cobra $0.01 MXN → QR aparece en Escritorio al instante.</li>
+                <li><span class="dot"></span>2. Pago real desde app bancaria → Webhook firmado → La Chicharra avisa por voz.</li>
+                <li><span class="dot"></span>3. Huella anclada en BaseScan + validación de PIN OTP → Entregado.</li>
+                <li><span class="dot"></span>4. Pago en WooCommerce y Shopify → órdenes pagadas solas + caída a La Libreta.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="card-label">Resiliencia ante fallas en vivo</div>
+              <ul class="list-clean">
+                <li><span class="dot maiz"></span>Si falla Base Sepolia, el cobro se confirma igual y el outbox reintenta.</li>
+                <li><span class="dot maiz"></span>Modo contingencia SIMULADO con etiqueta ámbar visible (nunca suma a lo real).</li>
+                <li><span class="dot maiz"></span>Credenciales de jurado topadas a $0.01 MXN máximo.</li>
+              </ul>
+            </div>
+          </div>
+        `,
+        captions: [
+          "En la demo en vivo cobramos un centavo real desde el teléfono y el QR aparece al instante en el mostrador.",
+          "Al pagar desde la app bancaria, pey confirma, el mostrador avisa en voz alta y el recibo queda sellado en BaseScan.",
+          "Después vemos cómo una compra en WooCommerce y otra en Shopify se marcan pagadas solas y llegan a la misma libreta."
+        ],
+        durationSec: 21
+      },
+      {
+        kicker: "12 · Cierre y transparencia",
+        rubric: "Impacto 25% · Regla Sección 9",
+        title: "Tequio: una sola libreta para todo lo que vendes.",
+        sub: "Usa CoDi a través del API de pey · Construido para el Hackatón México 2026.",
+        body: `
+          <div class="grid-2">
+            <div class="card-accent">
+              <div class="card-label">Qué sigue después del hackatón</div>
+              <ul class="list-clean">
+                <li><span class="dot"></span>Piloto real con 10 puestos de mercado y papelerías en enero.</li>
+                <li><span class="dot"></span>Reputación verificable portable para microcrédito y proveedores.</li>
+                <li><span class="dot"></span>Nuevos canales conectados por CloudEvents (WhatsApp, catálogos).</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="card-label">Declaración de trabajo previo (Sección 9)</div>
+              <div class="card-desc">Se declara el prototipo previo <strong>hackaton_grok_pey</strong> usado únicamente como referencia conceptual (CLABE 3-7-1 y concepto OTP). Todo el backend Python/CDK, DynamoDB, contrato Base Sepolia, interfaces nuevas y bounties se construyen en este hackatón.</div>
+            </div>
+          </div>
+        `,
+        captions: [
+          "Lo que sigue es un piloto con diez puestos en enero y usar la reputación verificable para crédito y proveedores.",
+          "Declaramos con transparencia nuestro prototipo previo solo como referencia; todo Tequio y ambos bounties son nuevos.",
+          "Tequio: una sola libreta para todo lo que vendes. Muchas gracias."
+        ],
+        durationSec: 19
+      },
+      {
+        kicker: "13 · Diagramas de flujo completos",
+        rubric: "Arquitectura 3 en 1 · Negocio y Cliente",
+        title: "Cómo viaja cada peso, cada aviso y cada recibo de punta a punta.",
+        sub: "Flujos separados para Tienda (MERCHANT), Cliente (CUSTOMER) y E-Commerce (WordPress / Shopify).",
+        body: `
+          <div style="display:grid;gap:10px;">
+            <div class="card-accent" style="padding:12px 14px;">
+              <div class="card-label">Flujo 1 · Tienda (Centro de Copias / Android + Mostrador)</div>
+              <div class="flow-row" style="margin-top:6px;">
+                <span class="flow-chip">Login MERCHANT</span><span class="flow-arrow">→</span>
+                <span class="flow-chip">Cobro PC o Android ($0.01)</span><span class="flow-arrow">→</span>
+                <span class="flow-chip">WebSocket &lt;300ms QR</span><span class="flow-arrow">→</span>
+                <span class="flow-chip">Webhook pey HMAC</span><span class="flow-arrow">→</span>
+                <span class="flow-chip">La Chicharra + PIN OTP</span><span class="flow-arrow">→</span>
+                <span class="flow-chip">Base Sepolia (hash)</span>
+              </div>
+            </div>
+            <div class="card" style="padding:12px 14px;">
+              <div class="card-label">Flujo 2 · Cliente (CUSTOMER · CLABEs seguras y Recibos)</div>
+              <div class="flow-row" style="margin-top:6px;">
+                <span class="flow-chip">Login CUSTOMER</span><span class="flow-arrow">→</span>
+                <span class="flow-chip">CLABE 18 dígitos (3-7-1)</span><span class="flow-arrow">→</span>
+                <span class="flow-chip">Banco auto + ****last4 en DynamoDB</span><span class="flow-arrow">→</span>
+                <span class="flow-chip">CLABE cifrada SSM ($0)</span><span class="flow-arrow">→</span>
+                <span class="flow-chip">Verificar Recibo / Borrado ARCO</span>
+              </div>
+            </div>
+            <div class="card" style="padding:12px 14px;">
+              <div class="card-label">Flujo 3 · E-Commerce Separable (WordPress + Shopify)</div>
+              <div class="flow-row" style="margin-top:6px;">
+                <span class="flow-chip">Checkout WP / Shopify</span><span class="flow-arrow">→</span>
+                <span class="flow-chip">Stack CDK Python propio</span><span class="flow-arrow">→</span>
+                <span class="flow-chip">Webhook pey (raw body)</span><span class="flow-arrow">→</span>
+                <span class="flow-chip">Orden Paid automática</span><span class="flow-arrow">→</span>
+                <span class="flow-chip">CloudEvents → La Libreta</span>
+              </div>
+            </div>
+          </div>
+        `,
+        captions: [
+          "Aquí resumimos los tres flujos completos del ecosistema Tequio.",
+          "En el flujo de Tienda, el cobro desde computadora o Android viaja por WebSocket, confirma con firma de pey y se ancla en Base Sepolia.",
+          "En el flujo de Cliente, las CLABEs se validan con 3-7-1 y se cifran en SSM, mientras WordPress y Shopify consolidan en La Libreta."
+        ],
+        durationSec: 22
+      }
+    ];
+
+    const SPEEDS = [0.75, 1, 1.25, 1.5];
+    let speedIdx = 1;
+    let slideIdx = 0;
+    let captionIdx = 0;
+    let playing = true;
+    let voiceOn = false;
+    let elapsedMs = 0;
+    let lastTick = performance.now();
+
+    const stageEl = document.getElementById("stage");
+    const counterEl = document.getElementById("slideCounter");
+    const captionEl = document.getElementById("captionText");
+    const progressEl = document.getElementById("captionProgress");
+    const dotsEl = document.getElementById("dots");
+    const btnPlay = document.getElementById("btnPlay");
+    const btnSpeed = document.getElementById("btnSpeed");
+    const btnVoice = document.getElementById("btnVoice");
+
+    function buildDots() {
+      dotsEl.innerHTML = "";
+      SLIDES.forEach((_, i) => {
+        const b = document.createElement("button");
+        b.className = "dot-btn" + (i === slideIdx ? " current" : "");
+        b.textContent = String(i + 1);
+        b.title = `Ir a lámina ${i + 1}`;
+        b.addEventListener("click", () => goToSlide(i));
+        dotsEl.appendChild(b);
+      });
+    }
+
+    function pickSpanishVoice() {
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find((v) => /es[-_]mx/i.test(v.lang)) || voices.find((v) => /^es/i.test(v.lang)) || null;
+    }
+
+    function speakCaption(text) {
+      if (!voiceOn || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        const v = pickSpanishVoice();
+        if (v) u.voice = v;
+        u.lang = "es-MX";
+        u.rate = Math.min(1.5, Math.max(0.8, SPEEDS[speedIdx]));
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function renderSlide() {
+      const s = SLIDES[slideIdx];
+      counterEl.textContent = `Lámina ${String(slideIdx + 1).padStart(2, "0")} / ${SLIDES.length}`;
+      stageEl.innerHTML = `
+        <div class="slide-enter">
+          <div class="slide-kicker">${s.kicker} <span class="rubric">· ${s.rubric}</span></div>
+          <h1 class="slide-title">${s.title}</h1>
+          <p class="slide-sub">${s.sub}</p>
+          ${s.body}
+        </div>
+      `;
+      captionIdx = 0;
+      elapsedMs = 0;
+      updateCaption(true);
+      buildDots();
+    }
+
+    function updateCaption(forceSpeak = false) {
+      const s = SLIDES[slideIdx];
+      const text = s.captions[captionIdx] || "";
+      if (captionEl.textContent !== text || forceSpeak) {
+        captionEl.style.opacity = "0.25";
+        setTimeout(() => {
+          captionEl.textContent = text;
+          captionEl.style.opacity = "1";
+        }, 70);
+        if (playing) speakCaption(text);
+      }
+    }
+
+    function goToSlide(idx) {
+      slideIdx = (idx + SLIDES.length) % SLIDES.length;
+      renderSlide();
+    }
+
+    function togglePlay() {
+      playing = !playing;
+      btnPlay.textContent = playing ? "⏸ Pausar" : "▶ Reproducir";
+      if (!playing && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (playing) speakCaption(SLIDES[slideIdx].captions[captionIdx]);
+      lastTick = performance.now();
+    }
+
+    function tick(now) {
+      const dt = now - lastTick;
+      lastTick = now;
+      if (playing) {
+        const s = SLIDES[slideIdx];
+        const totalMs = (s.durationSec * 1000) / SPEEDS[speedIdx];
+        elapsedMs += dt;
+        const ratio = Math.min(1, elapsedMs / totalMs);
+        progressEl.style.width = `${(ratio * 100).toFixed(1)}%`;
+
+        const nextCaptionIdx = Math.min(
+          s.captions.length - 1,
+          Math.floor(ratio * s.captions.length)
+        );
+        if (nextCaptionIdx !== captionIdx) {
+          captionIdx = nextCaptionIdx;
+          updateCaption(false);
+        }
+
+        if (elapsedMs >= totalMs) {
+          goToSlide(slideIdx + 1);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    btnPlay.addEventListener("click", togglePlay);
+    document.getElementById("btnPrev").addEventListener("click", () => goToSlide(slideIdx - 1));
+    document.getElementById("btnNext").addEventListener("click", () => goToSlide(slideIdx + 1));
+    btnSpeed.addEventListener("click", () => {
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      btnSpeed.textContent = `${SPEEDS[speedIdx]}x`;
+    });
+    btnVoice.addEventListener("click", () => {
+      voiceOn = !voiceOn;
+      btnVoice.textContent = voiceOn ? "🔊 Voz" : "🔇 Voz";
+      btnVoice.classList.toggle("active", voiceOn);
+      if (voiceOn) speakCaption(SLIDES[slideIdx].captions[captionIdx]);
+      else if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    });
+    document.getElementById("btnFs").addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+      else if (e.code === "ArrowRight") goToSlide(slideIdx + 1);
+      else if (e.code === "ArrowLeft") goToSlide(slideIdx - 1);
+      else if (e.key.toLowerCase() === "f") document.getElementById("btnFs").click();
+    });
+
+    renderSlide();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

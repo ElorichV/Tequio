@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tequio.local/schemas/overpayment-alert.schema.json",
+  "title": "OverpaymentAlert",
+  "type": "object",
+  "required": [
+    "saleId",
+    "merchantId",
+    "channel",
+    "peyTransactionId",
+    "amountCents",
+    "trackingKey",
+    "reason"
+  ],
+  "properties": {
+    "saleId": {
+      "type": "string"
+    },
+    "merchantId": {
+      "type": "string"
+    },
+    "channel": {
+      "enum": [
+        "POS",
+        "WORDPRESS",
+        "SHOPIFY"
+      ]
+    },
+    "peyTransactionId": {
+      "type": "string"
+    },
+    "amountCents": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "trackingKey": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "OVERPAYMENT",
+        "AMOUNT_MISMATCH",
+        "PAID_LATE"
+      ]
+    },
+    "createdAt": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tequio.local/schemas/channel-cloudevent.schema.json",
+  "title": "ChannelCloudEvent",
+  "description": "Contrato abierto 07 §3.3. Se firma con Standard Webhooks.",
+  "type": "object",
+  "required": [
+    "specversion",
+    "type",
+    "source",
+    "id",
+    "time",
+    "datacontenttype",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "type": {
+      "enum": [
+        "com.tequio.channel.payment.confirmed",
+        "com.tequio.channel.payment.overpayment_detected",
+        "com.tequio.channel.order.refunded_manually"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^(wordpress://[a-z0-9.-]{3,253}|shopify://[a-z0-9-]+\\.myshopify\\.com)$"
+    },
+    "id": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channel",
+        "externalOrderRef",
+        "amountCents",
+        "currency",
+        "peyTransactionId",
+        "codiQrId",
+        "paidAt",
+        "isOverpayment"
+      ],
+      "properties": {
+        "channel": {
+          "enum": [
+            "WORDPRESS",
+            "SHOPIFY"
+          ]
+        },
+        "externalOrderRef": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "amountCents": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "currency": {
+          "const": "MXN"
+        },
+        "peyTransactionId": {
+          "type": "string"
+        },
+        "codiQrId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "paidAt": {
+          "type": "string"
+        },
+        "isOverpayment": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

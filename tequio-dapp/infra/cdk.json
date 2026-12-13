@@ -1,0 +1,11 @@
+{
+  "app": "python3 app.py",
+  "context": {
+    "peyMode": "mock",
+    "allowSignup": "false",
+    "allowDemoSimulation": "false",
+    "demoAccountId": "puesto-rosa-01",
+    "allowedOrigins": "http://localhost:5173",
+    "retainData": "false"
+  }
+}
