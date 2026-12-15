@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CoDi Digital para Shopify — Panel Admin</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #FAF7F2; color: #1C1C1E; margin: 0; padding: 24px 16px; }
+    .wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 16px; }
+    .card { background: #fff; border: 1px solid #E7E1D8; border-radius: 14px; padding: 20px; }
+    h1 { font-size: 1.25rem; margin: 0 0 6px; }
+    label { display: block; font-size: 0.85rem; font-weight: 700; margin: 10px 0 4px; }
+    input { width: 100%; padding: 10px; border: 1px solid #E7E1D8; border-radius: 8px; box-sizing: border-box; }
+    button { margin-top: 12px; padding: 10px 16px; border: none; border-radius: 8px; background: #1F6B45; color: #fff; font-weight: 700; cursor: pointer; }
+    .muted { color: #4B5563; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>CoDi Digital para Shopify (Admin)</h1>
+      <p class="muted">Configura tus credenciales BYOK de <code>pey</code>. Tu API Key se cifra en AWS SSM Parameter Store y nunca regresa al navegador.</p>
+      <label for="bankId">Bank Account ID (ULID en estado ACTIVE)</label>
+      <input id="bankId" placeholder="01J..." />
+      <label for="peyKey">PEY API Key</label>
+      <input id="peyKey" type="password" placeholder="pk_..." />
+      <label for="peyWh">PEY Webhook Secret</label>
+      <input id="peyWh" type="password" placeholder="whsec_..." />
+      <button id="btnSave" type="button">Guardar en AWS SSM</button>
+      <p id="statusMsg" class="muted" style="margin-top:10px;"></p>
+    </div>
+    <div class="card">
+      <strong>Paso obligatorio en Shopify Admin</strong>
+      <p class="muted">Ve a <em>Settings → Payments → Manual payment methods</em> y crea el método exacto <code>CoDi (Transferencia instantanea)</code>.</p>
+    </div>
+    <div class="card">
+      <strong>Facturación CFDI 4.0 y Factura Global (Público en General)</strong>
+      <p class="muted">Exporta los tickets con estado <code>PUBLICO_EN_GENERAL</code> listos para Factura Global SAT (RFC <code>XAXX010101000</code>, Régimen <code>616</code>, Uso <code>S01</code>, FormaPago <code>03</code>).</p>
+      <label for="shopDomainIn">Dominio Shopify (*.myshopify.com)</label>
+      <input id="shopDomainIn" value="tequio-cafe-demo.myshopify.com" />
+      <button id="btnFacturaGlobal" type="button">Descargar Corte Factura Global (CSV)</button>
+    </div>
+  </div>
+  <script>
+    document.getElementById('btnSave').addEventListener('click', function () {
+      document.getElementById('statusMsg').textContent = 'Listo para enviar con App Bridge Session Token (POST /api/shopify/v1/admin/config).';
+    });
+    document.getElementById('btnFacturaGlobal').addEventListener('click', function () {
+      var shop = encodeURIComponent(document.getElementById('shopDomainIn').value.trim());
+      window.open('/api/reports/factura-global?shopDomain=' + shop + '&format=csv', '_blank', 'noopener');
+    });
+  </script>
+</body>
+</html>

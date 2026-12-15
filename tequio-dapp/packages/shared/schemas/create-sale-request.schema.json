@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tequio.local/schemas/create-sale-request.schema.json",
+  "title": "CreateSaleRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "amountCents",
+    "concept",
+    "method"
+  ],
+  "properties": {
+    "merchantId": {
+      "type": "string"
+    },
+    "amountCents": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 800000
+    },
+    "concept": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "method": {
+      "enum": [
+        "CODI_QR",
+        "CODI_PN"
+      ]
+    },
+    "phoneNumber": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{10}$"
+    },
+    "bankAccountId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "requireOtp": {
+      "type": "boolean"
+    }
+  }
+}

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pagar Pedido con CoDi — Shopify</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #FAF7F2; color: #1C1C1E; margin: 0; padding: 24px 16px; }
+    .card { max-width: 460px; margin: 0 auto; background: #fff; border: 1px solid #E7E1D8; border-radius: 18px; padding: 22px; text-align: center; }
+    .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: #FEF3C7; color: #92400E; }
+    .pill.paid { background: #E3F1E8; color: #1F6B45; }
+    .amount { font-size: 2rem; font-weight: 900; margin: 10px 0 4px; }
+    .qr-box { margin: 16px 0; padding: 14px; border: 1px dashed #1F6B45; border-radius: 12px; background: #FAF7F2; font-family: monospace; font-size: 0.8rem; word-break: break-all; }
+    input { width: 100%; padding: 10px; border: 1px solid #E7E1D8; border-radius: 8px; box-sizing: border-box; margin-top: 8px; }
+    button { width: 100%; margin-top: 10px; padding: 11px; border: none; border-radius: 8px; background: #1F6B45; color: #fff; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="pill" id="stPill">ESPERANDO PAGO</span>
+    <div class="amount" id="amt">$0.01 MXN</div>
+    <div id="ordNum" style="color:#4B5563;">Pedido Shopify</div>
+    <div class="qr-box" id="qrBox">Cargando datos CoDi...</div>
+    <div>Referencia: <strong id="numRef">---</strong></div>
+    <input id="phoneIn" maxlength="10" placeholder="Opcional: 10 digitos para Push CoDi" />
+    <button id="btnPush" type="button">Enviar notificacion Push al celular</button>
+    <div id="ticketBox" style="display:none;margin-top:14px;padding:12px;border-radius:10px;background:#E6F4F1;text-align:left;font-size:0.85rem;">
+      <div><strong>Ticket Digital:</strong> <code id="tktFolio"></code></div>
+      <div style="margin:6px 0;color:#475569;">Comprobante digital de operación y pago CoDi verificado. No sustituye un CFDI timbrado; utilice el folio para solicitar su factura CFDI 4.0.</div>
+      <a id="tktLink" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:8px 12px;background:#0F766E;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;">Ver Ticket / Solicitar Factura CFDI 4.0</a>
+    </div>
+    <p id="msg" style="font-size:0.85rem;color:#4B5563;margin-top:10px;"></p>
+  </div>
+  <script>
+    (function () {
+      const qs = new URLSearchParams(location.search);
+      const chargeId = qs.get('chargeId');
+      if (!chargeId) {
+        document.getElementById('qrBox').textContent = 'Agrega ?chargeId=... en la URL para consultar tu pedido.';
+        return;
+      }
+      let lastQr = '';
+      function refresh() {
+        fetch('/api/shopify/v1/charges/' + encodeURIComponent(chargeId))
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (!d) return;
+            document.getElementById('amt').textContent = '$' + (Number(d.amountCents || 1) / 100).toFixed(2) + ' MXN';
+            document.getElementById('ordNum').textContent = 'Pedido ' + (d.orderNumber || '');
+            const qrBox = document.getElementById('qrBox');
+            if (d.qrString && d.qrString !== lastQr) {
+              lastQr = d.qrString;
+              qrBox.innerHTML = '';
+              const img = document.createElement('img');
+              img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&ecc=M&margin=10&data=' + encodeURIComponent(d.qrString);
+              img.alt = 'Codigo QR CoDi';
+              img.width = 240;
+              img.height = 240;
+              img.style.cssText = 'display:block;margin:0 auto;border-radius:8px;background:#fff;';
+              img.onerror = function () { qrBox.textContent = d.qrString; };
+              qrBox.appendChild(img);
+            } else if (!d.qrString && !lastQr) {
+              qrBox.textContent = 'QR CoDi listo';
+            }
+            document.getElementById('numRef').textContent = d.numRef || '---';
+            const pill = document.getElementById('stPill');
+            if (d.status === 'PAID' || d.status === 'OVERPAID') {
+              pill.textContent = 'PAGADO';
+              pill.classList.add('paid');
+              if (d.ticketFolio && d.ticketUrl) {
+                document.getElementById('tktFolio').textContent = d.ticketFolio;
+                document.getElementById('tktLink').href = d.ticketUrl + '&view=html';
+                document.getElementById('ticketBox').style.display = 'block';
+              }
+            }
+          })
+          .catch(() => {});
+      }
+      refresh();
+      setInterval(refresh, 3000);
+      document.getElementById('btnPush').addEventListener('click', function () {
+        const phone = document.getElementById('phoneIn').value.trim();
+        fetch('/api/shopify/v1/charges/' + encodeURIComponent(chargeId) + '/pn', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phoneNumber: phone })
+        })
+          .then((r) => r.json())
+          .then((d) => {
+            document.getElementById('msg').textContent = d.sent ? 'Notificacion Push enviada (ref ' + d.numRef + ')' : (d.message || 'Error');
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

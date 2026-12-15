@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tequio Mostrador" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Tequio Mostrador — La Chicharra</title>
+  <style>
+    :root {
+      --papel: #FAF7F2;
+      --superficie: #FFFFFF;
+      --borde: #E7E1D8;
+      --carbon: #1C1C1E;
+      --gris: #4B5563;
+      --nopal: #1F6B45;
+      --nopal-suave: #E3F1E8;
+      --rosa: #C2185B;
+      --ambar-texto: #92400E;
+      --ambar-fondo: #FEF3C7;
+      --error: #B42318;
+      --error-fondo: #FEE4E2;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --shadow: 0 1px 2px rgba(28, 28, 30, 0.05), 0 6px 20px rgba(28, 28, 30, 0.04);
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--papel); color: var(--carbon); font-family: var(--font); line-height: 1.45; }
+    .money { font-variant-numeric: tabular-nums; font-weight: 800; }
+
+    .shell { max-width: 1280px; margin: 0 auto; padding: 14px 18px 24px; display: grid; gap: 14px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radius-md); padding: 10px 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+    .brand-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--nopal); color: #fff; display: grid; place-items: center; font-weight: 900; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; border: 1px solid var(--borde); background: var(--papel); color: var(--gris);
+    }
+    .pill.ok { background: var(--nopal-suave); color: var(--nopal); border-color: #BBDFC9; }
+    .pill.sim { background: var(--ambar-fondo); color: var(--ambar-texto); border-color: #FDE68A; }
+    .pill.err { background: var(--error-fondo); color: var(--error); border-color: #FECDCA; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+    .sim-banner {
+      display: none; background: var(--ambar-fondo); color: var(--ambar-texto); border: 1px solid #FDE68A;
+      border-radius: var(--radius-sm); padding: 8px 14px; font-size: 0.85rem; font-weight: 700; text-align: center;
+    }
+    .sim-banner.show { display: block; }
+
+    .grid-main { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 16px; align-items: start; }
+    @media (max-width: 920px) { .grid-main { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--superficie); border: 1px solid var(--borde);
+      border-radius: var(--radius-md); padding: 18px 20px; box-shadow: var(--shadow);
+    }
+    .card + .card { margin-top: 14px; }
+    .card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .card-title { font-size: 0.96rem; font-weight: 800; letter-spacing: -0.01em; }
+    .muted { font-size: 0.84rem; color: var(--gris); }
+
+    button {
+      font-family: var(--font); font-size: 0.84rem; font-weight: 700; min-height: 40px; padding: 0 14px;
+      border-radius: var(--radius-sm); border: 1px solid var(--borde); background: var(--superficie);
+      color: var(--carbon); cursor: pointer;
+    }
+    button:hover { background: #F3EFE8; }
+    button.primary { background: var(--nopal); border-color: var(--nopal); color: #fff; }
+    button.primary:hover { background: #185738; }
+    button.dark { background: var(--carbon); border-color: var(--carbon); color: #fff; }
+    button.warn { background: var(--ambar-fondo); border-color: #FDE68A; color: var(--ambar-texto); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:focus-visible { outline: 3px solid var(--rosa); outline-offset: 2px; }
+
+    input {
+      font-family: var(--font); font-size: 0.92rem; min-height: 42px; padding: 0 12px;
+      border-radius: var(--radius-sm); border: 1px solid var(--borde); background: var(--papel); color: var(--carbon);
+      width: 100%;
+    }
+
+    /* Login overlay */
+    .login-box { max-width: 440px; margin: 48px auto; }
+    .field { display: grid; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 0.82rem; font-weight: 700; color: var(--gris); }
+
+    /* Mostrador / Chicharra */
+    .stage-box {
+      text-align: center; padding: 18px 12px; border-radius: var(--radius-md);
+      background: var(--papel); border: 1px solid var(--borde);
+    }
+    .stage-box.paid { background: var(--nopal-suave); border-color: var(--nopal); }
+    .stage-box.delivered { background: #ECFDF3; border-color: #1F6B45; }
+    .stage-box.alert { background: var(--error-fondo); border-color: var(--error); }
+
+    .amount-big { font-size: clamp(2.1rem, 4vw, 3.2rem); font-weight: 900; letter-spacing: -0.04em; margin: 6px 0; }
+    .qr-frame {
+      width: 240px; height: 240px; margin: 14px auto; background: #fff; border: 1px solid var(--borde);
+      border-radius: 14px; display: grid; place-items: center; padding: 10px;
+    }
+    .qr-frame img { width: 100%; height: 100%; object-fit: contain; }
+    .otp-box {
+      display: inline-block; margin: 12px auto 4px; padding: 10px 22px; border-radius: 12px;
+      background: var(--carbon); color: #fff; font-size: 2rem; font-weight: 900; letter-spacing: 0.22em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .channels-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .mini-stat { background: var(--papel); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; }
+    .mini-stat .val { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .mini-stat .lbl { font-size: 0.76rem; color: var(--gris); font-weight: 700; }
+
+    .bar-track { height: 8px; border-radius: 999px; background: #EAE4DA; overflow: hidden; margin: 8px 0 4px; }
+    .bar-fill { height: 100%; background: var(--nopal); width: 0%; transition: width 220ms ease; }
+
+    .feed { display: grid; gap: 8px; max-height: 260px; overflow-y: auto; }
+    .feed-item {
+      background: var(--papel); border: 1px solid var(--borde); border-radius: 10px;
+      padding: 9px 12px; font-size: 0.83rem; display: flex; justify-content: space-between; gap: 8px; align-items: flex-start;
+    }
+    .feed-item a { color: var(--nopal); font-weight: 700; text-decoration: underline; }
+    .pair-code { font-size: 1.5rem; font-weight: 900; letter-spacing: 0.18em; color: var(--nopal); font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">T</span>
+        <div>
+          <div id="merchantName">Tequio · Mostrador</div>
+          <div class="muted" style="font-size:0.74rem;">La Chicharra 16:9 · Consola Verificable</div>
+        </div>
+      </div>
+      <div class="row">
+        <span class="pill" id="wsBadge"><span class="dot"></span>Desconectado</span>
+        <span class="pill sim" id="modeBadge">Modo: —</span>
+        <button id="btnVoice" type="button">🔊 Voz: ON</button>
+        <button id="btnPair" type="button" class="hidden">📱 Emparejar teléfono</button>
+        <button id="btnLogout" type="button" class="hidden">Salir</button>
+        <a href="/" style="font-size:0.82rem;font-weight:700;color:var(--gris);padding:0 6px;">Inicio</a>
+      </div>
+    </header>
+
+    <div class="sim-banner" id="simBanner">
+      SIMULADO · Estás en modo local/contingencia. Los pagos simulados validan la firma Standard Webhooks real pero no mueven dinero bancario.
+    </div>
+
+    <!-- Vista Login / Registro Dual -->
+    <section class="card login-box" id="loginView">
+      <div class="row" style="margin-bottom:14px;">
+        <button id="tabMerchant" class="primary" type="button" style="flex:1;">🏪 Soy Tienda / Negocio</button>
+        <button id="tabCustomer" type="button" style="flex:1;">👤 Soy Cliente</button>
+      </div>
+      <div class="card-title" id="loginTitle" style="font-size:1.2rem;margin-bottom:6px;">Iniciar mostrador de Tienda</div>
+      <p class="muted" id="loginDesc" style="margin-bottom:14px;">Ideal para centro de copias o tienda en su computadora: genera QRs CoDi en vivo y lleva tu libreta.</p>
+
+      <div id="registerFields" class="hidden">
+        <div class="field">
+          <label for="inDisplay">Nombre del negocio o tu nombre completo</label>
+          <input id="inDisplay" placeholder="Ej. Centro de Copias Juárez / Ana López" />
+        </div>
+        <div class="field">
+          <label for="inKeyword">Palabra clave corta (para voz de La Chicharra)</label>
+          <input id="inKeyword" placeholder="Ej. copias" value="tequio" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inUser">Usuario</label>
+        <input id="inUser" value="rosa" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="inPin">PIN (6 a 12 dígitos)</label>
+        <input id="inPin" type="password" value="123456" autocomplete="current-password" />
+      </div>
+      <div class="row" style="margin-bottom:10px;">
+        <button class="primary" id="btnLogin" type="button" style="flex:1;">Entrar</button>
+        <button id="btnToggleReg" type="button">Crear cuenta nueva</button>
+      </div>
+      <p class="muted" id="demoHint" style="font-size:0.8rem;">Demo rápida: Tienda <code>rosa</code> / <code>123456</code> · Cliente <code>cliente</code> / <code>123456</code></p>
+      <p class="muted" id="loginErr" style="color:var(--error);margin-top:8px;"></p>
+    </section>
+
+    <!-- Vista Principal 16:9 (MODO TIENDA / MERCHANT) -->
+    <div class="grid-main hidden" id="mainView">
+      <div>
+        <section class="card">
+          <div class="card-h">
+            <span class="card-title">Mostrador · La Chicharra</span>
+            <div class="row">
+              <button class="primary" id="btnQuickSale" type="button">+ Cobro rápido $0.01</button>
+              <button id="btnReconcile" type="button" class="hidden">↻ Conciliar</button>
+            </div>
+          </div>
+
+          <!-- Cobro directo desde la computadora (ej. Centro de Copias) -->
+          <div class="row" style="margin-bottom:12px;background:var(--papel);padding:10px;border-radius:10px;border:1px solid var(--borde);">
+            <input id="pcAmount" type="number" step="0.01" min="0.01" value="12.00" placeholder="Monto MXN" style="width:120px;padding:8px 10px;border:1px solid var(--borde);border-radius:8px;font-weight:700;" />
+            <input id="pcConcept" type="text" maxlength="40" value="6 copias a color" placeholder="Concepto (ej. Copias)" style="flex:1;min-width:140px;padding:8px 10px;border:1px solid var(--borde);border-radius:8px;" />
+            <button class="primary" id="btnPcCharge" type="button">Generar QR en PC</button>
+          </div>
+
+          <div class="stage-box" id="stageBox">
+            <span class="pill" id="saleStatusPill">EN ESPERA</span>
+            <div class="amount-big money" id="saleAmount">$0.00 MXN</div>
+            <div class="muted" id="saleConcept">Crea un cobro desde la App Android o toca "+ Cobro rápido $0.01"</div>
+
+            <div class="qr-frame hidden" id="qrWrap">
+              <img id="qrImg" alt="Código QR CoDi" />
+            </div>
+
+            <div id="otpWrap" class="hidden">
+              <div class="muted" style="font-weight:700;margin-top:8px;">PIN de entrega (dáselo al cajero en la App Android):</div>
+              <div class="otp-box" id="otpValue">------</div>
+            </div>
+
+            <div class="row" style="justify-content:center;margin-top:12px;" id="saleMetaRow"></div>
+            <div id="overpayAlert" class="pill err hidden" style="margin-top:12px;">
+              ⚠ ALERTA: Llegó un segundo pago sobre el mismo QR. Revisa para devolución manual.
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:12px;justify-content:space-between;">
+            <div class="row">
+              <button class="warn hidden" id="btnSimPay" type="button">⚡ Simular pago ($0.01)</button>
+              <button class="warn hidden" id="btnSimDup" type="button">⚠ Simular pago doble</button>
+            </div>
+            <span class="muted" id="timerLabel"></span>
+          </div>
+        </section>
+
+        <section class="card hidden" id="pairCard">
+          <div class="card-h">
+            <span class="card-title">Emparejar teléfono (App Android)</span>
+            <button id="btnClosePair" type="button">Cerrar</button>
+          </div>
+          <p class="muted" style="margin-bottom:8px;">Abre la <strong>App Android de Tequio</strong> en tu teléfono, toca <strong>Emparejar</strong> y escribe este código (dura 120 s):</p>
+          <div class="row" style="justify-content:space-between;">
+            <span class="pair-code" id="pairCodeValue">--------</span>
+            <span class="muted" id="pairExpLabel"></span>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="card">
+          <div class="card-h">
+            <span class="card-title">La Libreta Omnicanal (Hoy)</span>
+            <button id="btnRefreshLedger" type="button">↻ Actualizar</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <div>
+              <div class="muted">Total neto del día</div>
+              <div class="money" style="font-size:1.75rem;" id="netTotal">$0.00 MXN</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="muted">Reputación verificada</div>
+              <div class="money" style="color:var(--nopal);" id="repStats">0 pagos · 0 entregas</div>
+            </div>
+          </div>
+
+          <div class="channels-grid">
+            <div class="mini-stat"><div class="lbl">Mostrador (POS)</div><div class="val" id="chPos">$0.00</div></div>
+            <div class="mini-stat"><div class="lbl">Efectivo (Libreta)</div><div class="val" id="chCash">$0.00</div></div>
+            <div class="mini-stat"><div class="lbl">WooCommerce</div><div class="val" id="chWp">$0.00</div></div>
+            <div class="mini-stat"><div class="lbl">Shopify</div><div class="val" id="chShop">$0.00</div></div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;color:var(--gris);">
+              <span>Progreso digital · Cuenta Nivel 2 Bis</span>
+              <span id="udiLabel">0 / 12,000 UDIs</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="udiBar"></div></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-h">
+            <span class="card-title">Consola en vivo (WebSocket + BaseScan)</span>
+            <span class="muted" id="feedCount">0 eventos</span>
+          </div>
+          <div class="feed" id="feedList">
+            <div class="muted">Esperando eventos en tiempo real…</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Vista Portal del Cliente (MODO CLIENTE / CUSTOMER) -->
+    <div class="grid-main hidden" id="customerView">
+      <div>
+        <section class="card">
+          <div class="card-h">
+            <span class="card-title">Mis Cuentas CLABE (Reembolsos y Transferencias)</span>
+            <span class="pill ok">Solo últimos 4 dígitos visibles</span>
+          </div>
+          <p class="muted" style="margin-bottom:12px;">Guarda tus CLABEs de forma segura: se validan con dígito 3-7-1 Banxico, detectamos tu banco y la CLABE completa va cifrada a SSM (nunca en texto plano en DynamoDB).</p>
+
+          <div id="tpList" style="display:grid;gap:8px;margin-bottom:14px;"></div>
+
+          <div style="background:var(--papel);border:1px solid var(--borde);border-radius:12px;padding:12px;">
+            <div class="card-title" style="font-size:0.92rem;margin-bottom:8px;">Agregar nueva CLABE (18 dígitos)</div>
+            <div class="field"><label for="tpAlias">Alias</label><input id="tpAlias" placeholder="Ej. Mi nómina BBVA" /></div>
+            <div class="field"><label for="tpBen">Nombre del titular</label><input id="tpBen" placeholder="Ej. Axel Linares" /></div>
+            <div class="field"><label for="tpClabe">CLABE (18 dígitos, ej. prueba: 032180000118359719)</label><input id="tpClabe" maxlength="18" placeholder="032180000118359719" /></div>
+            <div class="field">
+              <label for="tpPurpose">Uso</label>
+              <select id="tpPurpose" style="width:100%;padding:10px;border:1px solid var(--borde);border-radius:10px;">
+                <option value="REFUND">Reembolsos / Devoluciones</option>
+                <option value="FAVORITE_MERCHANT">Comercio frecuente</option>
+                <option value="PERSONAL">Cuenta personal</option>
+              </select>
+            </div>
+            <button class="primary" id="btnAddTp" type="button" style="width:100%;">Guardar CLABE segura</button>
+            <p class="muted" id="tpMsg" style="margin-top:8px;"></p>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="card">
+          <div class="card-h">
+            <span class="card-title">Verificar mi Recibo de Compra</span>
+            <span class="pill">Cero PII del comercio</span>
+          </div>
+          <p class="muted" style="margin-bottom:12px;">Pega el <code>saleId</code> que te dio el centro de copias o tienda para verificar si tu pago CoDi ya quedó confirmado y anclado en Base Sepolia.</p>
+          <div class="field"><label for="recMerchant">ID del comercio</label><input id="recMerchant" value="puesto-rosa-01" /></div>
+          <div class="field"><label for="recSaleId">ID de venta (saleId)</label><input id="recSaleId" placeholder="Ej. 01J..." /></div>
+          <button class="primary" id="btnVerifyRec" type="button" style="width:100%;">Verificar recibo</button>
+          <div id="recResult" class="muted" style="margin-top:12px;background:var(--papel);padding:12px;border-radius:10px;border:1px solid var(--borde);">Ingresa un ID de venta para consultar.</div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:";
+      const API = params.get("api") || (isLocal ? "http://localhost:8000" : "");
+      const WS_BASE = params.get("ws") || (isLocal ? "ws://localhost:8001" : (window.__TEQUIO_WS_URL__ || ""));
+
+      let token = localStorage.getItem("tequio_desktop_token") || "";
+      let profile = null;
+      let currentSale = null;
+      let ws = null;
+      let voiceEnabled = true;
+      let feedEvents = [];
+
+      const $ = (id) => document.getElementById(id);
+      const fmtMxn = (cents) => `$${((cents || 0) / 100).toFixed(2)} MXN`;
+
+      function speak(text) {
+        if (!voiceEnabled || !("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "es-MX";
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+
+      async function apiFetch(path, opts = {}) {
+        const headers = Object.assign({ "content-type": "application/json" }, opts.headers || {});
+        if (token) headers.authorization = `Bearer ${token}`;
+        const res = await fetch(`${API}${path}`, Object.assign({}, opts, { headers }));
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        return data;
+      }
+
+      function addFeed(title, detail, linkUrl = null) {
+        const now = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        feedEvents.unshift({ title, detail, linkUrl, now });
+        feedEvents = feedEvents.slice(0, 25);
+        $("feedCount").textContent = `${feedEvents.length} eventos`;
+        $("feedList").innerHTML = feedEvents.map((e) => `
+          <div class="feed-item">
+            <div>
+              <strong>${e.title}</strong>
+              <div class="muted">${e.detail}${e.linkUrl ? ` · <a href="${e.linkUrl}" target="_blank" rel="noreferrer">Ver BaseScan</a>` : ""}</div>
+            </div>
+            <span class="muted">${e.now}</span>
+          </div>
+        `).join("");
+      }
+
+      function renderSale(sale) {
+        currentSale = sale;
+        const box = $("stageBox");
+        box.className = "stage-box";
+        $("overpayAlert").classList.add("hidden");
+
+        if (!sale) {
+          $("saleStatusPill").textContent = "EN ESPERA";
+          $("saleStatusPill").className = "pill";
+          $("saleAmount").textContent = "$0.00 MXN";
+          $("saleConcept").textContent = "Crea un cobro desde la App Android o toca '+ Cobro rápido $0.01'";
+          $("qrWrap").classList.add("hidden");
+          $("otpWrap").classList.add("hidden");
+          $("btnSimPay").classList.add("hidden");
+          $("btnSimDup").classList.add("hidden");
+          $("btnReconcile").classList.add("hidden");
+          $("saleMetaRow").innerHTML = "";
+          return;
+        }
+
+        const st = sale.status;
+        $("saleStatusPill").textContent = sale.simulated ? `${st} (SIMULADO)` : st;
+        $("saleStatusPill").className = "pill " + (st === "PAID" || st === "DELIVERED" ? "ok" : st === "PENDING" ? "sim" : "err");
+        $("saleAmount").textContent = fmtMxn(sale.amountCents);
+        $("saleConcept").textContent = `${sale.concept} · Ref: ${sale.numRef} · Canal: ${sale.channel}`;
+        $("btnReconcile").classList.remove("hidden");
+
+        if (st === "PAID") box.classList.add("paid");
+        else if (st === "DELIVERED") box.classList.add("delivered");
+        else if (st === "AMOUNT_MISMATCH" || st === "FAILED") box.classList.add("alert");
+
+        if (st === "PENDING" && (sale.qrImage || sale.qrString)) {
+          $("qrWrap").classList.remove("hidden");
+          $("qrImg").src = sale.qrImage || `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(sale.qrString)}`;
+          $("btnSimPay").classList.remove("hidden");
+          $("btnSimDup").classList.add("hidden");
+        } else {
+          $("qrWrap").classList.add("hidden");
+          $("btnSimPay").classList.add("hidden");
+          if (st === "PAID" || st === "DELIVERED") $("btnSimDup").classList.remove("hidden");
+        }
+
+        if (sale.deliveryOtp && st === "PAID") {
+          $("otpWrap").classList.remove("hidden");
+          $("otpValue").textContent = sale.deliveryOtp;
+        } else {
+          $("otpWrap").classList.add("hidden");
+        }
+
+        if ((sale.overpaymentCount || 0) > 0) $("overpayAlert").classList.remove("hidden");
+
+        const chips = [];
+        if (sale.peyTransactionId) chips.push(`<span class="pill ok">HMAC pey verificado</span>`);
+        if (sale.onchain?.explorerUrl) chips.push(`<a class="pill ok" href="${sale.onchain.explorerUrl}" target="_blank" rel="noreferrer">Recibo en BaseScan ↗</a>`);
+        else if (sale.onchain?.status === "PENDING_RELAY") chips.push(`<span class="pill sim">Anclando en Base Sepolia…</span>`);
+        if (sale.onchain?.deliveryExplorerUrl) chips.push(`<a class="pill ok" href="${sale.onchain.deliveryExplorerUrl}" target="_blank" rel="noreferrer">Entrega en BaseScan ↗</a>`);
+        $("saleMetaRow").innerHTML = chips.join("");
+      }
+
+      async function loadLedger() {
+        try {
+          const s = await apiFetch("/api/ledger/summary");
+          $("netTotal").textContent = fmtMxn(s.netTotalCents);
+          $("chPos").textContent = fmtMxn(s.byChannel?.POS?.codiCents || 0);
+          $("chCash").textContent = fmtMxn((s.byChannel?.CASH?.inCents || 0) - (s.byChannel?.CASH?.outCents || 0));
+          $("chWp").textContent = fmtMxn(s.byChannel?.WORDPRESS?.codiCents || 0);
+          $("chShop").textContent = fmtMxn(s.byChannel?.SHOPIFY?.codiCents || 0);
+          $("repStats").textContent = `${s.verifiedCodiCount} pagos · ${s.deliveredCount} entregas`;
+          const udiVal = s.nivel2Bis?.udiValueMxn || 8.5;
+          const udis = ((s.nivel2Bis?.monthDigitalCents || 0) / 100) / udiVal;
+          const pct = Math.min(100, (udis / (s.nivel2Bis?.capDigitalUdis || 12000)) * 100);
+          $("udiLabel").textContent = `${udis.toFixed(2)} / 12,000 UDIs`;
+          $("udiBar").style.width = `${pct.toFixed(1)}%`;
+        } catch (e) {
+          addFeed("Error al leer libreta", e.message);
+        }
+      }
+
+      async function connectWs() {
+        if (!WS_BASE) return;
+        try {
+          const { ticket } = await apiFetch("/api/auth/ws-ticket", { method: "POST" });
+          if (ws) ws.close();
+          ws = new WebSocket(`${WS_BASE}/?ticket=${encodeURIComponent(ticket)}`);
+          ws.onopen = () => {
+            $("wsBadge").className = "pill ok";
+            $("wsBadge").innerHTML = `<span class="dot"></span>En vivo (WebSocket)`;
+            addFeed("WebSocket conectado", "Escuchando cobros del teléfono y canales");
+          };
+          ws.onclose = () => {
+            $("wsBadge").className = "pill err";
+            $("wsBadge").innerHTML = `<span class="dot"></span>Reconectando…`;
+            setTimeout(() => { if (token) connectWs(); }, 3000);
+          };
+          ws.onmessage = (ev) => {
+            const msg = JSON.parse(ev.data);
+            if (msg.type === "pong") return;
+            if (msg.mode === "mock") $("simBanner").classList.add("show");
+            $("modeBadge").textContent = `Modo: ${msg.mode}`;
+
+            if (msg.type === "sale.created") {
+              renderSale(msg.payload);
+              addFeed("Cobro creado", `${fmtMxn(msg.payload.amountCents)} · ${msg.payload.concept} (Ref ${msg.payload.numRef})`);
+            } else if (msg.type === "sale.paid" || msg.type === "channel.sale.paid") {
+              renderSale(msg.payload);
+              const kw = profile?.account?.businessKeyword || "Tequio";
+              speak(`Recibiste ${(msg.payload.amountCents / 100).toFixed(2)} pesos, referencia ${msg.payload.numRef}, ${kw}`);
+              addFeed("¡Pago confirmado por pey!", `${msg.payload.channel} · ${fmtMxn(msg.payload.amountCents)} · tx ${msg.payload.peyTransactionId || "ok"}`);
+              loadLedger();
+            } else if (msg.type === "receipt.anchored" || msg.type === "delivery.anchored") {
+              if (currentSale && currentSale.saleId === msg.payload.saleId) renderSale(msg.payload);
+              addFeed("Huella anclada en Base Sepolia", msg.type, msg.payload.onchain?.explorerUrl);
+            } else if (msg.type === "sale.delivered") {
+              renderSale(msg.payload);
+              speak("Entrega confirmada con PIN.");
+              addFeed("Entrega confirmada (PIN OTP)", `Venta ${msg.payload.saleId}`);
+              loadLedger();
+            } else if (msg.type === "sale.overpayment" || msg.type === "channel.sale.overpayment") {
+              if (currentSale && currentSale.saleId === msg.payload.saleId) $("overpayAlert").classList.remove("hidden");
+              speak("Alerta: llegó un segundo pago sobre el mismo código QR.");
+              addFeed("⚠ Sobrepago detectado", `${fmtMxn(msg.payload.amountCents)} · Revisar devolución`);
+            } else if (msg.type === "ledger.updated") {
+              loadLedger();
+            }
+          };
+        } catch (e) {
+          addFeed("Error WebSocket", e.message);
+        }
+      }
+
+      let selectedRole = (params.get("mode") || "").toLowerCase() === "customer" ? "CUSTOMER" : "MERCHANT";
+      let registerMode = false;
+
+      function syncAuthUi() {
+        const isCust = selectedRole === "CUSTOMER";
+        $("tabMerchant").className = isCust ? "" : "primary";
+        $("tabCustomer").className = isCust ? "primary" : "";
+        $("loginTitle").textContent = registerMode
+          ? (isCust ? "Crear cuenta de Cliente" : "Registrar nueva Tienda / Negocio")
+          : (isCust ? "Portal de Cliente (CLABEs y Recibos)" : "Iniciar mostrador de Tienda");
+        $("loginDesc").textContent = isCust
+          ? "Guarda tus CLABEs de reembolso con seguridad (solo últimos 4 dígitos visibles) y verifica tus recibos."
+          : "Ideal para centro de copias o tienda en su computadora: genera QRs CoDi en vivo y lleva tu libreta.";
+        $("registerFields").classList.toggle("hidden", !registerMode);
+        $("btnLogin").textContent = registerMode ? "Crear cuenta y entrar" : "Entrar";
+        $("btnToggleReg").textContent = registerMode ? "Ya tengo cuenta" : "Crear cuenta nueva";
+        if (!registerMode) {
+          $("inUser").value = isCust ? "cliente" : "rosa";
+        } else if ($("inUser").value === "rosa" || $("inUser").value === "cliente") {
+          $("inUser").value = "";
+        }
+      }
+
+      $("tabMerchant").addEventListener("click", () => { selectedRole = "MERCHANT"; syncAuthUi(); });
+      $("tabCustomer").addEventListener("click", () => { selectedRole = "CUSTOMER"; syncAuthUi(); });
+      $("btnToggleReg").addEventListener("click", () => { registerMode = !registerMode; syncAuthUi(); });
+      syncAuthUi();
+
+      async function loadCustomerProfiles() {
+        const list = await apiFetch("/api/customer/transfer-profiles");
+        const box = $("tpList");
+        if (!list.length) {
+          box.innerHTML = '<div class="muted">Aún no tienes cuentas CLABE guardadas.</div>';
+          return;
+        }
+        box.innerHTML = list.map((p) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--borde);border-radius:10px;background:#fff;">
+            <div>
+              <strong>${p.alias}</strong> <span class="pill">${p.bankName} · ****${p.clabeLast4}</span>
+              <div class="muted">${p.beneficiaryName} · Uso: ${p.purpose}</div>
+            </div>
+            <button type="button" data-del="${p.profileId}" style="color:var(--error);">Eliminar</button>
+          </div>
+        `).join("");
+        box.querySelectorAll("button[data-del]").forEach((b) => {
+          b.addEventListener("click", async () => {
+            await apiFetch(`/api/customer/transfer-profiles/${b.dataset.del}`, { method: "DELETE" });
+            await loadCustomerProfiles();
+          });
+        });
+      }
+
+      async function enterApp() {
+        profile = await apiFetch("/api/me");
+        const health = await apiFetch("/api/health");
+        const mode = profile.account.accountMode || "MERCHANT";
+        $("modeBadge").textContent = `Modo: ${health.mode || "mock"}`;
+        if ((health.mode || "mock") === "mock") $("simBanner").classList.add("show");
+        $("loginView").classList.add("hidden");
+        $("btnLogout").classList.remove("hidden");
+
+        if (mode === "CUSTOMER") {
+          $("merchantName").textContent = `${profile.account.displayName} · Cliente`;
+          $("mainView").classList.add("hidden");
+          $("btnPair").classList.add("hidden");
+          $("customerView").classList.remove("hidden");
+          await loadCustomerProfiles();
+          return;
+        }
+
+        $("merchantName").textContent = `${profile.account.displayName} · Mostrador`;
+        $("customerView").classList.add("hidden");
+        $("mainView").classList.remove("hidden");
+        if (profile.role === "OWNER") $("btnPair").classList.remove("hidden");
+        await loadLedger();
+        await connectWs();
+      }
+
+      $("btnLogout").addEventListener("click", () => {
+        token = "";
+        localStorage.removeItem("tequio_desktop_token");
+        if (ws) try { ws.close(); } catch (_) {}
+        $("mainView").classList.add("hidden");
+        $("customerView").classList.add("hidden");
+        $("btnLogout").classList.add("hidden");
+        $("btnPair").classList.add("hidden");
+        $("loginView").classList.remove("hidden");
+        syncAuthUi();
+      });
+
+      $("btnLogin").addEventListener("click", async () => {
+        $("loginErr").textContent = "";
+        try {
+          let r;
+          if (registerMode) {
+            r = await apiFetch("/api/accounts", {
+              method: "POST",
+              body: JSON.stringify({
+                displayName: $("inDisplay").value.trim(),
+                businessKeyword: $("inKeyword").value.trim() || "tequio",
+                loginHandle: $("inUser").value.trim(),
+                pin: $("inPin").value.trim(),
+                entityType: "PERSON",
+                accountMode: selectedRole,
+              }),
+            });
+          } else {
+            r = await apiFetch("/api/auth/login", {
+              method: "POST",
+              body: JSON.stringify({ loginHandle: $("inUser").value.trim(), pin: $("inPin").value.trim() }),
+            });
+          }
+          token = r.sessionToken;
+          localStorage.setItem("tequio_desktop_token", token);
+          await enterApp();
+        } catch (e) {
+          $("loginErr").textContent = `No se pudo entrar: ${e.message}. Verifica tu usuario/PIN o usa "Crear cuenta nueva".`;
+        }
+      });
+
+      $("btnPcCharge").addEventListener("click", async () => {
+        try {
+          const mxn = parseFloat($("pcAmount").value || "0.01");
+          const cents = Math.max(1, Math.round(mxn * 100));
+          const concept = $("pcConcept").value.trim() || "Cobro en mostrador";
+          const sale = await apiFetch("/api/sales", {
+            method: "POST",
+            body: JSON.stringify({ amountCents: cents, concept, method: "CODI_QR", requireOtp: true }),
+          });
+          renderSale(sale);
+          addFeed("QR generado desde PC", `${fmtMxn(cents)} · ID ${sale.saleId}`);
+        } catch (e) { addFeed("Error al crear cobro", e.message); }
+      });
+
+      $("btnAddTp").addEventListener("click", async () => {
+        $("tpMsg").textContent = "";
+        try {
+          await apiFetch("/api/customer/transfer-profiles", {
+            method: "POST",
+            body: JSON.stringify({
+              alias: $("tpAlias").value.trim(),
+              beneficiaryName: $("tpBen").value.trim(),
+              clabe: $("tpClabe").value.trim(),
+              purpose: $("tpPurpose").value,
+            }),
+          });
+          $("tpAlias").value = ""; $("tpBen").value = ""; $("tpClabe").value = "";
+          $("tpMsg").textContent = "CLABE validada y guardada de forma segura.";
+          await loadCustomerProfiles();
+        } catch (e) {
+          $("tpMsg").textContent = `Error: ${e.message}`;
+        }
+      });
+
+      $("btnVerifyRec").addEventListener("click", async () => {
+        const sid = $("recSaleId").value.trim();
+        const mid = $("recMerchant").value.trim() || "puesto-rosa-01";
+        if (!sid) return;
+        try {
+          const r = await apiFetch(`/api/customer/receipts/${encodeURIComponent(sid)}?merchantId=${encodeURIComponent(mid)}`);
+          $("recResult").innerHTML = `<strong>Estado:</strong> ${r.status} · <strong>Monto:</strong> ${fmtMxn(r.amountCents)} · <strong>Ref:</strong> ${r.numRef}` +
+            (r.onchain?.explorerUrl ? ` · <a href="${r.onchain.explorerUrl}" target="_blank" rel="noreferrer">Ver en BaseScan</a>` : "");
+        } catch (e) {
+          $("recResult").textContent = `No encontrado: ${e.message}`;
+        }
+      });
+
+      $("btnQuickSale").addEventListener("click", async () => {
+        try {
+          const sale = await apiFetch("/api/sales", {
+            method: "POST",
+            body: JSON.stringify({ amountCents: 1, concept: "Copias escolares (demo)", method: "CODI_QR", requireOtp: true }),
+          });
+          renderSale(sale);
+        } catch (e) { addFeed("Error al crear cobro", e.message); }
+      });
+
+      $("btnSimPay").addEventListener("click", async () => {
+        if (!currentSale) return;
+        try {
+          await apiFetch("/api/demo/simulate-payment", { method: "POST", body: JSON.stringify({ saleId: currentSale.saleId }) });
+          const updated = await apiFetch(`/api/sales/${currentSale.saleId}`);
+          renderSale(updated);
+          loadLedger();
+        } catch (e) { addFeed("Error simulando pago", e.message); }
+      });
+
+      $("btnSimDup").addEventListener("click", async () => {
+        if (!currentSale) return;
+        try {
+          await apiFetch("/api/demo/simulate-payment", { method: "POST", body: JSON.stringify({ saleId: currentSale.saleId, duplicate: true }) });
+          const updated = await apiFetch(`/api/sales/${currentSale.saleId}`);
+          renderSale(updated);
+        } catch (e) { addFeed("Error simulando pago doble", e.message); }
+      });
+
+      $("btnReconcile").addEventListener("click", async () => {
+        if (!currentSale) return;
+        const updated = await apiFetch(`/api/sales/${currentSale.saleId}?reconcile=true`);
+        renderSale(updated);
+        loadLedger();
+      });
+
+      $("btnPair").addEventListener("click", async () => {
+        try {
+          const p = await apiFetch("/api/auth/pair/start", { method: "POST", body: JSON.stringify({ role: "CASHIER" }) });
+          $("pairCodeValue").textContent = p.pairCode;
+          $("pairExpLabel").textContent = "Válido 120 segundos";
+          $("pairCard").classList.remove("hidden");
+        } catch (e) { addFeed("Error al emparejar", e.message); }
+      });
+      $("btnClosePair").addEventListener("click", () => $("pairCard").classList.add("hidden"));
+      $("btnRefreshLedger").addEventListener("click", loadLedger);
+      $("btnVoice").addEventListener("click", () => {
+        voiceEnabled = !voiceEnabled;
+        $("btnVoice").textContent = voiceEnabled ? "🔊 Voz: ON" : "🔇 Voz: OFF";
+      });
+
+      if (token) enterApp().catch(() => { token = ""; localStorage.removeItem("tequio_desktop_token"); });
+    })();
+  </script>
+</body>
+</html>

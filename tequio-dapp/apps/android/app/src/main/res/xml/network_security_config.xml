@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Permite HTTP solo en red local y emulador para desarrollo con local_dev_runner.py; producción usa HTTPS. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

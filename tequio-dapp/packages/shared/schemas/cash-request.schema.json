@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tequio.local/schemas/cash-request.schema.json",
+  "title": "CashRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "amountCents",
+    "type"
+  ],
+  "properties": {
+    "merchantId": {
+      "type": "string"
+    },
+    "amountCents": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000000
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "type": {
+      "enum": [
+        "CASH_IN",
+        "CASH_OUT"
+      ]
+    }
+  }
+}

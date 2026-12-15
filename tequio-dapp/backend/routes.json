@@ -1,0 +1,55 @@
+{
+  "auth": [
+    "POST /api/accounts",
+    "POST /api/auth/login",
+    "POST /api/auth/logout",
+    "POST /api/auth/pair/start",
+    "POST /api/auth/pair/complete",
+    "POST /api/auth/ws-ticket",
+    "GET /api/me",
+    "GET /api/health",
+    "GET /api/public/stats"
+  ],
+  "bank_accounts": [
+    "GET /api/bank-accounts",
+    "POST /api/bank-accounts",
+    "POST /api/bank-accounts/{id}/refresh"
+  ],
+  "credentials": [
+    "PUT /api/credentials/pey",
+    "GET /api/credentials/pey"
+  ],
+  "sales": [
+    "POST /api/sales",
+    "GET /api/sales",
+    "GET /api/sales/{saleId}",
+    "POST /api/sales/{saleId}/deliver"
+  ],
+  "ledger": [
+    "POST /api/ledger/cash",
+    "GET /api/ledger/summary",
+    "GET /api/ledger/alerts"
+  ],
+  "webhook_pey": [
+    "POST /api/webhooks/pey",
+    "POST /api/webhooks/pey/{accountId}",
+    "POST /api/demo/simulate-payment"
+  ],
+  "channel_ingest": [
+    "GET /api/channels",
+    "POST /api/channels",
+    "POST /api/channels/ingest/{channelId}"
+  ],
+  "customer": [
+    "GET /api/customer/transfer-profiles",
+    "POST /api/customer/transfer-profiles",
+    "DELETE /api/customer/transfer-profiles/{profileId}",
+    "GET /api/customer/receipts/{saleId}"
+  ],
+  "tickets": [
+    "GET /api/tickets/{ticketFolio}",
+    "POST /api/tickets/{ticketFolio}/cfdi-request",
+    "PATCH /api/tickets/{ticketFolio}/cfdi-status",
+    "GET /api/reports/factura-global"
+  ]
+}

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tequio — Expediente Interactivo para el Jurado y Paso a Paso</title>
+  <style>
+    :root {
+      --papel: #FAF7F2;
+      --superficie: #FFFFFF;
+      --borde: #E7E1D8;
+      --carbon: #1C1C1E;
+      --gris: #4B5563;
+      --nopal: #1F6B45;
+      --nopal-suave: #E3F1E8;
+      --rosa: #C2185B;
+      --rosa-suave: #FCE7F3;
+      --ambar-texto: #92400E;
+      --ambar-fondo: #FEF3C7;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow: 0 1px 3px rgba(28, 28, 30, 0.05), 0 8px 24px rgba(28, 28, 30, 0.04);
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--papel);
+      color: var(--carbon);
+      font-family: var(--font);
+      line-height: 1.5;
+      padding: 20px 16px 56px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .header {
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--nopal); color: #fff;
+      display: grid; place-items: center; font-weight: 900; font-size: 1.2rem;
+    }
+    .brand h1 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 0.88rem; color: var(--gris); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      border: 1px solid var(--borde); background: var(--papel);
+    }
+    .pill.nopal { background: var(--nopal-suave); color: var(--nopal); border-color: #b7dec6; }
+    .pill.rosa { background: var(--rosa-suave); color: var(--rosa); border-color: #f8bbd0; }
+    .pill.ambar { background: var(--ambar-fondo); color: var(--ambar-texto); border-color: #fde68a; }
+
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      background: var(--superficie); border: 1px solid var(--borde);
+      border-radius: var(--radius-md); padding: 8px; box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      flex: 1 1 200px; border: 1px solid transparent; background: transparent;
+      color: var(--gris); font-family: var(--font); font-size: 0.88rem; font-weight: 700;
+      padding: 10px 12px; border-radius: var(--radius-sm); cursor: pointer;
+    }
+    .tab-btn:hover { background: var(--papel); color: var(--carbon); }
+    .tab-btn[aria-selected="true"] { background: var(--nopal); color: #fff; }
+
+    .panel { display: none; flex-direction: column; gap: 16px; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--superficie); border: 1px solid var(--borde);
+      border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow);
+    }
+    .card-title { font-size: 1.08rem; font-weight: 800; margin-bottom: 6px; }
+    .card-sub { font-size: 0.92rem; color: var(--gris); margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+
+    .box {
+      border: 1px solid var(--borde); border-radius: var(--radius-sm);
+      padding: 14px; background: var(--papel);
+    }
+    .metric { font-size: 1.8rem; font-weight: 900; color: var(--nopal); line-height: 1.1; margin: 4px 0; }
+    .metric.rosa { color: var(--rosa); }
+
+    .notice {
+      background: var(--ambar-fondo); border: 1px solid #fde68a; color: var(--ambar-texto);
+      border-radius: var(--radius-sm); padding: 12px 14px; font-size: 0.88rem; font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--borde); background: var(--superficie); color: var(--carbon);
+      font-family: var(--font); font-size: 0.86rem; font-weight: 700;
+      padding: 8px 14px; border-radius: var(--radius-sm); cursor: pointer;
+    }
+    .btn:hover { background: var(--papel); }
+    .btn.primary { background: var(--nopal); color: #fff; border-color: var(--nopal); }
+    .btn.rosa { background: var(--rosa); color: #fff; border-color: var(--rosa); }
+
+    pre.code {
+      background: #1C1C1E; color: #FAF7F2; border-radius: var(--radius-sm);
+      padding: 14px; font-family: var(--mono); font-size: 0.8rem; overflow-x: auto;
+      white-space: pre-wrap; word-break: break-word;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+    th { font-size: 0.8rem; text-transform: uppercase; color: var(--gris); }
+
+    .step-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .step-pill {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--borde);
+      background: var(--papel); font-weight: 700; font-size: 0.84rem; cursor: pointer;
+    }
+    .step-pill.active { background: var(--nopal); color: #fff; border-color: var(--nopal); }
+    .story-box {
+      background: var(--nopal-suave); border: 1px solid #b7dec6;
+      border-radius: var(--radius-md); padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark">T</div>
+        <div>
+          <h1>Tequio · Expediente Interactivo para el Jurado</h1>
+          <p>Por qué Tequio · Marco Legal y API · DynamoDB Dual (Negocio vs. Cliente) · Paso a Paso</p>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="pill nopal">50/50 pytest en verde</span>
+        <span class="pill rosa">General + WordPress + Shopify</span>
+        <span class="pill ambar">Circular 9/2026 · 14 dic</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn" role="tab" aria-selected="true" data-tab="problematicas">1. Por qué Tequio (4 Dolores)</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="legal">2. Marco Legal y API pey</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="db">3. DynamoDB: Negocio vs. Cliente</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="pasos">4. Explicación Paso a Paso</button>
+    </nav>
+
+    <!-- TAB 1: PROBLEMATICAS -->
+    <section id="panel-problematicas" class="panel active" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <span class="pill nopal">Problemática 1 · ENIF 2024 (INEGI / CNBV)</span>
+          <div class="metric">85.2%</div>
+          <div class="card-title">Efectivo dominante y fraude de "capturas falsas"</div>
+          <p class="card-sub">El 85.2% de la población adulta usa efectivo como medio más frecuente en compras ≤ $500 MXN (63.0% tiene cuenta formal). Cuando pagan por transferencia con fila, el tendero teme capturas editadas.</p>
+          <div class="box"><strong>Solución Tequio:</strong> <em>La Chicharra</em> (Escritorio 16:9 + Android TTS) anuncia el pago <strong>solo</strong> tras webhook firmado <code>HMAC-SHA256</code> de <code>pey</code> + PIN OTP de 6 dígitos.</div>
+        </div>
+
+        <div class="card">
+          <span class="pill rosa">Problemática 2 · Ventana 14 Dic 2026</span>
+          <div class="metric rosa">15,000 UDIs</div>
+          <div class="card-title">Brecha CoDi® ante Circular 9/2026 y Nivel 2 Bis</div>
+          <p class="card-sub">La Circular 9/2026 de Banxico homologa CoDi/DiMo el 14 de diciembre y la Cuenta Nivel 2 Bis permite hasta 15,000 UDIs/mes (12,000 digitales), calculados con la UDI oficial Banxico/DOF de dic 2026.</p>
+          <div class="box"><strong>Solución Tequio:</strong> <em>La Libreta</em> da utilidad desde el Día 1 (registro de efectivo en 2 toques) y calcula la barra preventiva Nivel 2 Bis en tiempo real.</div>
+        </div>
+
+        <div class="card">
+          <span class="pill ambar">Problemática 3 · E-commerce + Mostrador</span>
+          <div class="metric">0% comisión</div>
+          <div class="card-title">Fragmentación física/online y comisiones de ~3.5%</div>
+          <p class="card-sub">Vender en mostrador y en WooCommerce o Shopify obliga a pagar ~3.5% en tarjetas y llevar cortes separados.</p>
+          <div class="box"><strong>Solución Tequio:</strong> Plugin real <strong>WordPress/WooCommerce</strong> y App real <strong>Shopify</strong> (stacks AWS CDK separables) liquidan a 0% comisión y consolidan vía CloudEvents 1.0.</div>
+        </div>
+
+        <div class="card">
+          <span class="pill nopal">Problemática 4 · Reputación sin PII</span>
+          <div class="metric">Base Sepolia</div>
+          <div class="card-title">Historial verificable sin cripto como pago ni MetaMask</div>
+          <p class="card-sub">El comercio necesita historial auditable para proveedores o crédito, pero sin exponer cuánto vende ni lidiar con wallets.</p>
+          <div class="box"><strong>Solución Tequio:</strong> Todo viaje de dinero es 100% en pesos (SPEI/CoDi). Un relayer patrocinado ancla solo hashes <code>keccak256</code> con sal sin montos ni datos personales.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LEGAL Y API -->
+    <section id="panel-legal" class="panel" role="tabpanel">
+      <div class="notice">
+        Aviso de alcance: Orientación técnico-regulatoria informativa basada en normativa mexicana vigente y OpenAPI de <code>pey</code> (2026-10-20). No constituye asesoría jurídica ni fiscal formal.
+      </div>
+      <div class="card">
+        <div class="card-title">Fundamentación Regulatoria en México</div>
+        <table>
+          <thead><tr><th>Norma / Marco</th><th>Qué regula</th><th>Cómo cumple Tequio + Bounties</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Banxico Circular 14/2017 &amp; 9/2026</strong></td><td>SPEI, CoDi®/DiMo® y homologación (14 dic 2026).</td><td><code>pey</code> (Koshi SA de CV) actúa como integrador/API pública; la liquidación va directa banco a banco sin tocar fondos.</td></tr>
+            <tr><td><strong>Cuenta Nivel 2 Bis (UDIs)</strong></td><td>Tope mensual de 15,000 UDIs (12,000 digitales).</td><td>Cálculo dinámico en <code>ledger.py</code> usando la UDI oficial publicada por Banxico/DOF en diciembre de 2026.</td></tr>
+            <tr><td><strong>LRITF (Ley Fintech) &amp; Art. 30</strong></td><td>IFPEs y activos virtuales (Circular 4/2019).</td><td>Cero custodia y cero concentración (BYOK por comercio). Opera 100% en MXN; Base Sepolia solo guarda hashes sin valor monetario.</td></tr>
+            <tr><td><strong>LFPDPPP &amp; Derechos ARCO</strong></td><td>Minimización y protección de datos personales.</td><td>Cero CLABEs completas en DynamoDB (solo <code>clabeLast4</code> / <code>payerClabeLast4</code>). Purga real en <code>shop/redact</code> y <code>DELETE /api/customer/transfer-profiles/{id}</code>.</td></tr>
+            <tr><td><strong>Código de Comercio (Arts. 89–97) &amp; SAT</strong></td><td>Validez de mensajes de datos vs. comprobante fiscal.</td><td>Firma <code>HMAC-SHA256</code> + <code>trackingKey</code> + PIN OTP + hash on-chain. Se delimita expresamente que <strong>no sustituye un CFDI ante el SAT</strong>.</td></tr>
+            <tr><td><strong>Reglas Hackatón (Sec. 6, 9, 10, 15)</strong></td><td>Marcas, trabajo previo, video $0.01 e IP de Bounties.</td><td>Stacks AWS CDK independientes (<code>PeyWordPressBountyStack</code>, <code>PeyShopifyBountyStack</code>) para ceder bounty sin ceder el Core de Tequio.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Blindaje Técnico sobre OpenAPI de pey (v2026-10-20)</div>
+        <div class="grid-3">
+          <div class="box"><strong>Firma Raw Body</strong><p class="card-sub" style="margin:6px 0 0;">Standard Webhooks <code>HMAC-SHA256</code> se valida sobre bytes crudos <strong>antes</strong> de parsear JSON (`401` si falla).</p></div>
+          <div class="box"><strong>numRef e Idempotencia</strong><p class="card-sub" style="margin:6px 0 0;"><code>numRef</code> obligatorio 1–7 dígitos (`^[0-9]{1,7}$`) y lock condicional <code>attribute_not_exists(PK)</code> por <code>webhook-id</code> y <code>transactionId</code>.</p></div>
+          <div class="box"><strong>Pago Doble y Polling</strong><p class="card-sub" style="margin:6px 0 0;">Si un QR recibe 2 pagos antes de vencer, el 2do marca <code>OVERPAID</code> (alerta de devolución). Respaldo activo con <code>GET /transaction/codi/qr/{id}</code>.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DYNAMODB NEGOCIO VS CLIENTE -->
+    <section id="panel-db" class="panel" role="tabpanel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h2 class="card-title">Modelo Dual en DynamoDB (<code>TequioTable</code>): Negocio vs. Cliente</h2>
+            <p class="card-sub" style="margin-bottom:0;">Haz clic en cada modo para inspeccionar cómo se guardan cuentas, CLABEs y recibos sin exponer datos sensibles.</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn primary" id="btnModeMerchant">Modo Negocio (MERCHANT)</button>
+            <button class="btn" id="btnModeCustomer">Modo Cliente (CUSTOMER)</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div style="font-size:0.8rem; font-weight:800; color:var(--gris); margin-bottom:6px;" id="dbTitleLeft">Registro en DynamoDB (Single-Table)</div>
+            <pre class="code" id="dbCodeLeft"></pre>
+          </div>
+          <div>
+            <div style="font-size:0.8rem; font-weight:800; color:var(--gris); margin-bottom:6px;" id="dbTitleRight">Seguridad CLABE y SSM Parameter Store ($0/mes)</div>
+            <pre class="code" id="dbCodeRight"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EXPLICACION PASO A PASO -->
+    <section id="panel-pasos" class="panel" role="tabpanel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h2 class="card-title">Explicación Paso a Paso (Con Palitos y Bolitas)</h2>
+            <p class="card-sub" style="margin-bottom:0;">Recorre los 6 pasos del sistema de principio a fin.</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn" id="btnPrevStep">← Anterior</button>
+            <button class="btn primary" id="btnNextStep">Siguiente →</button>
+          </div>
+        </div>
+        <div class="step-pills" id="stepPills"></div>
+        <div class="story-box">
+          <div style="font-size:0.82rem; font-weight:800; color:var(--nopal); text-transform:uppercase;" id="stepKicker"></div>
+          <h3 style="font-size:1.35rem; margin:4px 0 10px;" id="stepHeading"></h3>
+          <p style="font-size:1.02rem; margin-bottom:12px;" id="stepStory"></p>
+          <div class="box" style="background:#fff;" id="stepTech"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+      const panels = Array.from(document.querySelectorAll('.panel'));
+      tabs.forEach((t) => {
+        t.addEventListener('click', () => {
+          tabs.forEach((x) => x.setAttribute('aria-selected', x === t ? 'true' : 'false'));
+          panels.forEach((p) => p.classList.toggle('active', p.id === 'panel-' + t.dataset.tab));
+        });
+      });
+
+      // Tab 3: DB Dual
+      const btnM = document.getElementById('btnModeMerchant');
+      const btnC = document.getElementById('btnModeCustomer');
+      const dbL = document.getElementById('dbCodeLeft');
+      const dbR = document.getElementById('dbCodeRight');
+
+      const dbData = {
+        merchant: {
+          left: JSON.stringify({
+            PK: 'ACC#puesto-rosa-01',
+            SK: 'BANK#ba_01JACTIVE',
+            accountMode: 'MERCHANT',
+            alias: 'Caja Principal',
+            beneficiaryName: 'Papeleria Rosa',
+            bankCode: '012',
+            bankName: 'BBVA Mexico',
+            clabeLast4: '5713',
+            codiStatus: 'ACTIVE'
+          }, null, 2),
+          right: '1. Validacion Banxico 3-7-1 en tequio/bank.py\n2. Deteccion automatica de banco (012 = BBVA Mexico)\n3. CLABE completa NUNCA en DynamoDB (solo clabeLast4)\n4. API Key y CLABE cifradas en SSM SecureString ($0/mes)\n5. Barra preventiva Nivel 2 Bis en UDIs en ledger.py'
+        },
+        customer: {
+          left: JSON.stringify({
+            PK: 'USER#usr-01M97J5D',
+            SK: 'TPROFILE#tp_ykv97315',
+            accountMode: 'CUSTOMER',
+            alias: 'Mi cuenta reembolso',
+            beneficiaryName: 'Axel Linares',
+            bankCode: '032',
+            bankName: 'IXE',
+            clabeLast4: '9719',
+            purpose: 'REFUND'
+          }, null, 2),
+          right: 'POST   /api/customer/transfer-profiles\nGET    /api/customer/transfer-profiles\nDELETE /api/customer/transfer-profiles/{profileId}\nGET    /api/customer/receipts/{saleId}\n\n- CLABE cifrada en SSM /tequio/users/<userId>/tprofiles/<id>/clabe\n- DELETE elimina DynamoDB + SSM (Derecho ARCO)'
+        }
+      };
+
+      function showDb(mode) {
+        const d = dbData[mode];
+        dbL.textContent = d.left;
+        dbR.textContent = d.right;
+        btnM.classList.toggle('primary', mode === 'merchant');
+        btnC.classList.toggle('primary', mode === 'customer');
+      }
+      btnM.addEventListener('click', () => showDb('merchant'));
+      btnC.addEventListener('click', () => showDb('customer'));
+      showDb('merchant');
+
+      // Tab 4: Paso a paso
+      const steps = [
+        {
+          label: '1. Registro y Roles',
+          kicker: 'Paso 1 de 6 · Negocio o Cliente',
+          heading: 'Cada usuario entra con su cuenta en DynamoDB',
+          story: 'Doña Rosa se registra como Negocio (MERCHANT) y guarda su cuenta bancaria validada (solo últimos 4 dígitos visibles). Un cliente recurrente puede registrarse en modo Cliente (CUSTOMER) para guardar su CLABE de reembolsos y verificar recibos.',
+          tech: 'Código real: accounts.py (accountMode) + bank.py (validación 3-7-1) + customer.py (perfiles CLABE cifrados en SSM).'
+        },
+        {
+          label: '2. Cobro en Android',
+          kicker: 'Paso 2 de 6 · App Nativa Android',
+          heading: 'El cajero cobra desde su teléfono en 2 toques',
+          story: 'En la App Nativa de Android (Kotlin + Jetpack Compose), el cajero elige $0.01, $10 o el monto de la venta. El teléfono pide al servidor crear un QR CoDi con referencia numRef válida de 7 dígitos.',
+          tech: 'Código real: ChargeScreen.kt -> POST /api/sales -> api.pey.mx (/codi/qr).'
+        },
+        {
+          label: '3. QR en Mostrador',
+          kicker: 'Paso 3 de 6 · WebSocket <300 ms',
+          heading: 'La pantalla del mostrador muestra el QR al instante',
+          story: 'Sin recargar la página, el servidor avisa por WebSocket a la pantalla 16:9 del mostrador (/desktop/) y muestra un código QR gigante listo para que el cliente lo escanee con la app de su banco.',
+          tech: 'Código real: API Gateway WebSocket (:8001 en local) + apps/desktop/dist/index.html.'
+        },
+        {
+          label: '4. Pago y La Chicharra',
+          kicker: 'Paso 4 de 6 · Cero capturas falsas',
+          heading: 'El banco confirma y La Chicharra canta el pago',
+          story: 'Cuando el dinero entra al banco de Doña Rosa, pey manda un aviso firmado criptográficamente. El servidor verifica la firma sobre bytes crudos, evita duplicados y hace que la pantalla y el Android canten en voz alta: "Recibiste un centavo".',
+          tech: 'Código real: webhook_pey.py + Standard Webhooks (HMAC-SHA256) + PIN OTP de 6 dígitos.'
+        },
+        {
+          label: '5. WooCommerce y Shopify',
+          kicker: 'Paso 5 de 6 · Bounties Separables',
+          heading: 'Las ventas en línea caen a la misma libreta',
+          story: 'Si un cliente compra en WooCommerce o Shopify con CoDi, cada tienda usa su propio backend independiente en AWS CDK + Python + DynamoDB, marca el pedido como Pagado automáticamente y manda un aviso estándar a La Libreta.',
+          tech: 'Código real: bounties/pey-wordpress-plugin/ (con .zip) y bounties/pey-shopify-app/ (con /pagar/shopify/ en CloudFront propio).'
+        },
+        {
+          label: '6. Base Sepolia sin PII',
+          kicker: 'Paso 6 de 6 · Reputación Verificable',
+          heading: 'Huella inmutable sin exponer tus ventas ni usar cripto',
+          story: 'Cada minuto, un proceso automático guarda en Base Sepolia solo una huella matemática (hash) del recibo y de la entrega con PIN OTP. Nadie ve cuánto vendiste ni quién compró, pero puedes demostrar tu historial.',
+          tech: 'Código real: tequio-dapp/contracts/TequioRegistry.sol + tequio/relayer.py.'
+        }
+      ];
+
+      let cur = 0;
+      const pillsEl = document.getElementById('stepPills');
+      const kEl = document.getElementById('stepKicker');
+      const hEl = document.getElementById('stepHeading');
+      const sEl = document.getElementById('stepStory');
+      const tEl = document.getElementById('stepTech');
+
+      function renderStep() {
+        pillsEl.innerHTML = '';
+        steps.forEach((st, i) => {
+          const b = document.createElement('button');
+          b.className = 'step-pill' + (i === cur ? ' active' : '');
+          b.textContent = st.label;
+          b.addEventListener('click', () => { cur = i; renderStep(); });
+          pillsEl.appendChild(b);
+        });
+        const item = steps[cur];
+        kEl.textContent = item.kicker;
+        hEl.textContent = item.heading;
+        sEl.textContent = item.story;
+        tEl.textContent = item.tech;
+      }
+
+      document.getElementById('btnPrevStep').addEventListener('click', () => {
+        cur = (cur - 1 + steps.length) % steps.length;
+        renderStep();
+      });
+      document.getElementById('btnNextStep').addEventListener('click', () => {
+        cur = (cur + 1) % steps.length;
+        renderStep();
+      });
+      renderStep();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tequio.local/schemas/ws-envelope.schema.json",
+  "title": "WsEnvelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "merchantId",
+    "ts",
+    "mode",
+    "payload"
+  ],
+  "properties": {
+    "type": {
+      "enum": [
+        "sale.created",
+        "sale.paid",
+        "sale.overpayment",
+        "sale.expired",
+        "receipt.anchored",
+        "sale.delivered",
+        "delivery.anchored",
+        "ledger.updated",
+        "channel.sale.paid",
+        "channel.sale.overpayment",
+        "bank_account.updated",
+        "channel.connected",
+        "session.revoked"
+      ]
+    },
+    "merchantId": {
+      "type": "string"
+    },
+    "ts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mode": {
+      "enum": [
+        "mock",
+        "live"
+      ]
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}

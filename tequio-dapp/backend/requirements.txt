@@ -1,0 +1,2 @@
+# Runtime de Lambda: boto3 ya viene en Python 3.12. El relayer live usa eth-account (capa aparte).
+boto3>=1.34

@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tequio.local/schemas/ledger-summary.schema.json",
+  "title": "LedgerSummary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "merchantId",
+    "date",
+    "codiTotalCents",
+    "cashInCents",
+    "cashOutCents",
+    "netTotalCents",
+    "verifiedCodiCount",
+    "deliveredCount",
+    "monthlyDigitalCents",
+    "nivel2BisCapCents",
+    "byChannel",
+    "nivel2Bis",
+    "reputation",
+    "recentItems"
+  ],
+  "properties": {
+    "merchantId": {
+      "type": "string"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "codiTotalCents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cashInCents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cashOutCents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "netTotalCents": {
+      "type": "integer"
+    },
+    "verifiedCodiCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "deliveredCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "monthlyDigitalCents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "nivel2BisCapCents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "byChannel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "POS",
+        "WORDPRESS",
+        "SHOPIFY",
+        "CASH"
+      ],
+      "properties": {
+        "POS": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "codiCents",
+            "count"
+          ],
+          "properties": {
+            "codiCents": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "WORDPRESS": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "codiCents",
+            "count"
+          ],
+          "properties": {
+            "codiCents": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "SHOPIFY": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "codiCents",
+            "count"
+          ],
+          "properties": {
+            "codiCents": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "CASH": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inCents",
+            "outCents"
+          ],
+          "properties": {
+            "inCents": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "outCents": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "nivel2Bis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "monthDigitalCents",
+        "capDigitalUdis",
+        "capTotalUdis",
+        "udiValueMxn"
+      ],
+      "properties": {
+        "monthDigitalCents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "capDigitalUdis": {
+          "const": 12000
+        },
+        "capTotalUdis": {
+          "const": 15000
+        },
+        "udiValueMxn": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "reputation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "merchantIdHash",
+        "onchainReceipts",
+        "onchainDeliveries"
+      ],
+      "properties": {
+        "merchantIdHash": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "onchainReceipts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "onchainDeliveries": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "simulatedCents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "recentItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "channel",
+          "status",
+          "amountCents",
+          "label",
+          "at"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "SALE",
+              "CASH"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "channel": {
+            "enum": [
+              "POS",
+              "WORDPRESS",
+              "SHOPIFY",
+              "CASH"
+            ]
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "PAID",
+              "PAID_LATE",
+              "AMOUNT_MISMATCH",
+              "EXPIRED",
+              "DELIVERED",
+              "FAILED",
+              "CASH_IN",
+              "CASH_OUT"
+            ]
+          },
+          "amountCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "label": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
