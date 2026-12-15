@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tequio — Hub de Presentaciones y Demo en Vivo</title>
+  <style>
+    :root {
+      --bg: #07110e;
+      --card: #0f1f19;
+      --border: #1e3a2f;
+      --accent: #10b981;
+      --accent2: #38bdf8;
+      --text: #ecfdf5;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #0d2a20 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 28px 16px 56px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .hero img { width: 76px; height: 76px; border-radius: 16px; }
+    .hero h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    .hero p { margin: 0; color: var(--muted); font-size: 0.96rem; }
+    h2 { font-size: 1.15rem; margin: 26px 0 12px; color: #a7f3d0; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 1.02rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.88rem; }
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      text-align: center;
+      background: var(--accent);
+      color: #042f2e;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+    .btn.sec {
+      background: #132a22;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .creds {
+      background: #0a1612;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.9rem;
+    }
+    code {
+      background: #142c24;
+      color: #6ee7b7;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+    }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <img src="assets/tequio-logo.png" alt="Tequio" />
+      <div>
+        <h1>Tequio — Hub de Presentaciones y Demo en Vivo</h1>
+        <p>Plataforma Omnicanal CoDi® (0% comisión) + Bounties WordPress y Shopify sobre AWS Serverless (CDK + Lambda Python + DynamoDB) + Ticket Digital &amp; CFDI 4.0.</p>
+      </div>
+    </section>
+
+    <h2>1. Presentaciones Interactivas para el Jurado</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <h3>Presentación Principal (12 láminas)</h3>
+          <p>Flujo completo de Tequio, La Chicharra, La Libreta UDI Nivel 2 Bis, App Android y Bounties con subtítulos y voz opcional.</p>
+        </div>
+        <a class="btn" href="presentacion-tequio.html">Abrir Presentación Tequio</a>
+      </div>
+      <div class="card">
+        <div>
+          <h3>Expediente Interactivo del Jurado</h3>
+          <p>Vista ejecutiva con métricas, justificación legal/fiscal (Banxico, ENIF 2024, LFPDPPP, CFDI 4.0) y arquitectura.</p>
+        </div>
+        <a class="btn" href="expediente-interactivo-jurado.html">Abrir Expediente del Jurado</a>
+      </div>
+      <div class="card">
+        <div>
+          <h3>Guía Interactiva AWS + Q&amp;A</h3>
+          <p>Simulador visual del flujo API Gateway → Lambda → DynamoDB → WebSocket → Base Sepolia y respuestas técnicas.</p>
+        </div>
+        <a class="btn" href="guia-interactiva-aws-presentacion.html">Abrir Guía AWS + Q&amp;A</a>
+      </div>
+      <div class="card">
+        <div>
+          <h3>Deck Entrevista a Comercios</h3>
+          <p>Material de investigación de campo para validación con negocios locales en CDMX.</p>
+        </div>
+        <a class="btn" href="presentacion-entrevista-comercios.html">Abrir Deck de Campo</a>
+      </div>
+    </div>
+
+    <h2>2. Demos en Vivo (AWS Serverless us-east-1)</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <h3>Tequio Core — Portal Dual</h3>
+          <p>Alterna entre vista <strong>Tienda</strong> y vista <strong>Cliente</strong>, crea cuentas nuevas o consulta tickets digitales.</p>
+        </div>
+        <a class="btn" href="/">Abrir Portal Dual (/)</a>
+      </div>
+      <div class="card">
+        <div>
+          <h3>Mostrador 16:9 (La Chicharra)</h3>
+          <p>Cobro QR CoDi real ($0.01 MXN), voz es-MX, PIN OTP de 6 dígitos y simulación controlada.</p>
+        </div>
+        <a class="btn" href="/desktop/">Abrir Mostrador (/desktop/)</a>
+      </div>
+      <div class="card">
+        <div>
+          <h3>Bounty 1 — WooCommerce en Vivo</h3>
+          <p>Tienda WordPress con plugin CoDi conectado a AWS Lambda + QR Banxico real ($0.01 MXN) + Ticket Digital CFDI 4.0.</p>
+        </div>
+        <a class="btn" href="https://tequio-wp.s3-tastewp.com" target="_blank" rel="noopener">Abrir Tienda WordPress</a>
+      </div>
+      <div class="card">
+        <div>
+          <h3>Bounty 2 — Shopify App</h3>
+          <p>Panel Admin y checkout CoDi serverless con autofacturación CFDI 4.0 y corte Factura Global.</p>
+        </div>
+        <a class="btn" href="https://d1n6vz2etr4p8i.cloudfront.net/admin/" target="_blank" rel="noopener">Abrir Admin Shopify</a>
+      </div>
+    </div>
+
+    <h2>3. Instrucciones Rápidas y Descargas</h2>
+    <div class="creds">
+      <ul>
+        <li><strong>Credenciales Portal Tequio:</strong> Tienda: <code>rosa</code> / PIN <code>123456</code> · Cliente: <code>cliente</code> / PIN <code>123456</code> (o botón <em>Crear cuenta nueva</em>).</li>
+        <li><strong>App Nativa Android (APK 13.1 MB):</strong> <a href="https://github.com/ElorichV/Tequio/releases/latest/download/tequio-android.apk" style="color:#6ee7b7;">Descargar tequio-android.apk</a> — en la app configura la URL del servidor (<code>https://tequio.axellinares.dev</code> o <code>https://d2m8oi40377nc7.cloudfront.net</code>) e inicia sesión con <code>rosa</code> / <code>123456</code>.</li>
+        <li><strong>Plugin WordPress (.zip):</strong> <a href="https://github.com/ElorichV/Tequio/releases/latest/download/codi-woocommerce-gateway.zip" style="color:#6ee7b7;">Descargar codi-woocommerce-gateway.zip</a>.</li>
+        <li><strong>Corte Factura Global CSV (XAXX010101000):</strong> <a href="https://vpxssdrwv8.execute-api.us-east-1.amazonaws.com/reports/factura-global?siteId=wp-demo&format=csv" target="_blank" rel="noopener" style="color:#6ee7b7;">WordPress CSV</a> · <a href="https://d1n6vz2etr4p8i.cloudfront.net/api/reports/factura-global?shopDomain=tequio-cafe-demo.myshopify.com&format=csv" target="_blank" rel="noopener" style="color:#6ee7b7;">Shopify CSV</a>.</li>
+        <li><strong>Código fuente y documentación completa:</strong> <a href="https://github.com/ElorichV/Tequio" target="_blank" rel="noopener" style="color:#6ee7b7;">https://github.com/ElorichV/Tequio</a>.</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>

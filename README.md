@@ -34,6 +34,7 @@
 |---|---|---|
 | **Tequio Core — Portal Dual (Tienda / Cliente)** | `https://d2m8oi40377nc7.cloudfront.net/` *(Dominio: `https://tequio.axellinares.dev/`)* | **Tienda:** `rosa` / PIN `123456` · **Cliente:** `cliente` / PIN `123456` *(o botón **Crear cuenta nueva**)* |
 | **Tequio Core — Mostrador 16:9 (*La Chicharra*)** | `https://d2m8oi40377nc7.cloudfront.net/desktop/` | Cobro QR CoDi real (`$0.01 MXN`), voz `es-MX`, PIN OTP de 6 dígitos y botón `SIMULADO` |
+| **Hub de Presentaciones e Instrucciones** | `https://d2m8oi40377nc7.cloudfront.net/presentacion/index.html` *(Dominio: `https://tequio.axellinares.dev/presentacion/index.html`)* | Acceso directo a las 4 presentaciones interactivas, credenciales y descargas en vivo |
 | **Bounty 1 — WordPress / WooCommerce** | **Tienda viva:** `https://tequio-wp.s3-tastewp.com` · **API:** `https://vpxssdrwv8.execute-api.us-east-1.amazonaws.com` | Plugin `.zip` instalable: [`bounties/pey-wordpress-plugin/dist/codi-woocommerce-gateway.zip`](https://github.com/ElorichV/Tequio/releases/latest/download/codi-woocommerce-gateway.zip) · Corte Factura Global CSV: `/reports/factura-global?siteId=wp-demo&format=csv` |
 | **Bounty 2 — Shopify App** | `https://d1n6vz2etr4p8i.cloudfront.net/admin/` *(Tienda: `tequio-cafe-demo.myshopify.com`)* | Página de pago CoDi: `https://d1n6vz2etr4p8i.cloudfront.net/pagar/shopify/` · Corte Factura Global CSV: `/api/reports/factura-global?shopDomain=tequio-cafe-demo.myshopify.com&format=csv` |
 
